@@ -5,7 +5,7 @@
 ## Overview
 Novus automates job discovery, resume tailoring, cover letter generation, and application sending via Gmail. Users set up their profile once and review a daily digest of perfect matches.
 
-##  Tech Stack
+## Tech Stack
 - Frontend: React + Next.js
 - Backend: Python + FastAPI
 - Database: PostgreSQL
