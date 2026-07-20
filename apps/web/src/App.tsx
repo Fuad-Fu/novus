@@ -1,11 +1,10 @@
-import { Button } from "@/components/ui/button";
+import AppProviders from "@/app/providers/AppProviders";
+import AppRouter from "@/app/router/AppRouter";
 
-function App() {
+export default function App() {
   return (
-    <div className="flex min-h-screen items-center justify-center">
-      <Button>Novus</Button>
-    </div>
+    <AppProviders>
+      <AppRouter />
+    </AppProviders>
   );
 }
-
-export default App;
