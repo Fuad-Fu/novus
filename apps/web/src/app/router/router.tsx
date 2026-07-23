@@ -3,7 +3,7 @@ import { createBrowserRouter } from "react-router";
 import RootLayout from "@/app/layouts/RootLayout";
 import DashboardLayout from "@/app/layouts/DashboardLayout";
 
-import HomePage from "@/pages/Home";
+import { LandingPage } from "@/features/landing";
 import LoginPage from "@/pages/Login";
 import RegisterPage from "@/pages/Register";
 import DashboardPage from "@/pages/Dashboard";
@@ -16,7 +16,7 @@ export const router = createBrowserRouter([
         children: [
             {
                 index: true,
-                element: <HomePage />,
+                element: <LandingPage />,
             },
             {
                 path: "login",
