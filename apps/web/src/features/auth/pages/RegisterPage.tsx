@@ -1,6 +1,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from 'react-router';
+import { Button } from "@/components/ui/button";
 
 import { registerSchema, type RegisterSchema } from '../services/validation';
 import {
@@ -9,10 +10,10 @@ import {
   AuthCheckbox,
   AuthDivider,
   FormInput,
-  GradientButton,
   PasswordInput,
   SocialButton,
 } from '../components';
+import { Brand } from '@/components/common';
 
 export const RegisterPage = () => {
   const {
@@ -40,11 +41,8 @@ export const RegisterPage = () => {
     <div className="relative min-h-screen flex flex-col items-center justify-center px-4 py-12 sm:px-6">
       <AuthBackground />
 
-      <div className="mb-8 flex items-center gap-2 select-none">
-        <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-500/25" />
-        <span className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-          Novus
-        </span>
+      <div className='mb-5'>
+        <Brand/>
       </div>
 
       <AuthCard title="Create an account" subtitle="Start applying smarter with AI">
@@ -106,9 +104,9 @@ export const RegisterPage = () => {
             {...register('termsAccepted')}
           />
 
-          <GradientButton type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Creating account…' : 'Create account'}
-          </GradientButton>
+          <Button className="w-full" size="lg" type="submit" disabled={isSubmitting}>
+            {isSubmitting ? 'Signing in…' : 'Sign in'}
+          </Button>
         </form>
 
         <div className="mt-6">
