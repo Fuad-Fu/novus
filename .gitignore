@@ -32,4 +32,8 @@ coverage/
 .mypy_cache/
 
 # Misc
-*.swp
+*.swpnode_modules
+.pnpm-store
+package-lock.json
+node_modules
+.pnpm-store
