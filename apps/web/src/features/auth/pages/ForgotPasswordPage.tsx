@@ -46,6 +46,7 @@ export const ForgotPasswordPage = () => {
         } catch (error) {
 
             toast.error("Unable to send reset email. Please try again.");
+            console.log(error);
         }
     };
 

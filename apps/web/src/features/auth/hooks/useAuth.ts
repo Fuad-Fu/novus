@@ -1,8 +1,6 @@
-import { useNavigate } from "react-router";
 import { authService } from "../services";
 
 export function useAuth() {
-    const navigate = useNavigate();
 
     async function signIn(email: string, password: string) {
         await authService.signIn(email, password);
@@ -26,7 +24,11 @@ export function useAuth() {
 
     const updatePassword = async (password: string) => {
         await authService.updatePassword(password);
-    };
+    }
+
+    const signInWithGoogle = async () => {
+        await authService.signInWithGoogle();
+    }
 
     return {
         signIn,
@@ -34,5 +36,6 @@ export function useAuth() {
         signOut,
         resetPassword,
         updatePassword,
+        signInWithGoogle,
     };
 }

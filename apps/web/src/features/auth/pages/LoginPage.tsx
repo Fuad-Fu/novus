@@ -33,7 +33,8 @@ export const LoginPage = () => {
     },
   });
 
-  const { signIn } = useAuth();
+  const { signIn, signInWithGoogle } = useAuth();
+
 
   const navigate = useNavigate();
 
@@ -105,7 +106,12 @@ export const LoginPage = () => {
         </div>
 
         <div className="mt-6">
-          <SocialButton provider="google">Continue with Google</SocialButton>
+          <SocialButton
+            provider="google"
+            onClick={signInWithGoogle}
+          >
+            Continue with Google
+          </SocialButton>
         </div>
 
         <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">

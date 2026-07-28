@@ -47,6 +47,7 @@ export const ResetPasswordPage = () => {
             navigate("/login", { replace: true });
         } catch (error) {
             toast.error("Unable to update password.");
+            console.log(error);
         }
     };
 
