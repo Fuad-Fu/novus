@@ -3,7 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from 'react-router';
 import { Button } from "@/components/ui/button";
 import { useAuth } from '../hooks';
-
+import { getAuthErrorMessage } from '../utils/authErrors';
 
 import { loginSchema, type LoginSchema } from '../services/validation';
 import {
@@ -16,6 +16,8 @@ import {
   SocialButton,
 } from '../components';
 import { Brand } from '@/components/common';
+import { useNavigate } from "react-router";
+import { toast } from 'sonner';
 
 export const LoginPage = () => {
   const {
@@ -33,20 +35,20 @@ export const LoginPage = () => {
 
   const { signIn } = useAuth();
 
+  const navigate = useNavigate();
+
 
   const onSubmit = async (data: LoginSchema) => {
     try {
 
+      await signIn(data.email, data.password);
 
-      await signIn(
-        data.email,
-        data.password,
-      );
+      toast.success("Welcome back!");
+
+      navigate("/dashboard");
 
     } catch (error) {
-      console.error(error);
-
-      alert(error instanceof Error ? error.message : "Login failed.");
+      toast.error(getAuthErrorMessage(error));
     }
   };
 
