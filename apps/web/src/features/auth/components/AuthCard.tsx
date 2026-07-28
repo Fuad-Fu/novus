@@ -12,7 +12,7 @@ export const AuthCard = ({ children, className, title, subtitle }: AuthCardProps
   return (
     <div
       className={cn(
-        'relative w-full max-w-[420px] mx-auto p-6 sm:p-8 rounded-2xl',
+        'relative w-full max-w-105 mx-auto p-6 sm:p-8 rounded-2xl',
         'bg-white/80 dark:bg-slate-900/60 backdrop-blur-xl',
         'border border-white/40 dark:border-white/10',
         'shadow-[0_8px_32px_rgba(0,0,0,0.08)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.4)]',
