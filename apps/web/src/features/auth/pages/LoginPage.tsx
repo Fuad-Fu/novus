@@ -2,6 +2,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from 'react-router';
 import { Button } from "@/components/ui/button";
+import { useAuth } from '../hooks';
+
 
 import { loginSchema, type LoginSchema } from '../services/validation';
 import {
@@ -29,10 +31,23 @@ export const LoginPage = () => {
     },
   });
 
+  const { signIn } = useAuth();
+
+
   const onSubmit = async (data: LoginSchema) => {
-    // TODO: Wire to backend / Supabase in a future step
-    console.log('Login payload:', data);
-    await new Promise((resolve) => setTimeout(resolve, 1200));
+    try {
+
+
+      await signIn(
+        data.email,
+        data.password,
+      );
+
+    } catch (error) {
+      console.error(error);
+
+      alert(error instanceof Error ? error.message : "Login failed.");
+    }
   };
 
   return (
@@ -40,7 +55,7 @@ export const LoginPage = () => {
       <AuthBackground />
 
       <div className='mb-5'>
-        <Brand/>
+        <Brand />
       </div>
 
       <AuthCard title="Welcome back" subtitle="Sign in to your account to continue">

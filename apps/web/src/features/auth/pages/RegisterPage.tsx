@@ -2,6 +2,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from 'react-router';
 import { Button } from "@/components/ui/button";
+import { useAuth } from '../hooks';
 
 import { registerSchema, type RegisterSchema } from '../services/validation';
 import {
@@ -31,18 +32,36 @@ export const RegisterPage = () => {
     },
   });
 
+  const { signUp } = useAuth();
+  
   const onSubmit = async (data: RegisterSchema) => {
-    // TODO: Wire to backend / Supabase in a future step
-    console.log('Register payload:', data);
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    try {
+
+
+      await signUp(
+        data.fullName,
+        data.email,
+        data.password,
+      );
+      // Temporary success feedback
+      alert(
+        "Account created successfully! Please check your email to verify your account."
+      );
+    } catch (error) {
+      console.error(error);
+
+      alert(error instanceof Error ? error.message : "Registration failed.");
+    }
   };
+
+
 
   return (
     <div className="relative min-h-screen flex flex-col items-center justify-center px-4 py-12 sm:px-6">
       <AuthBackground />
 
       <div className='mb-5'>
-        <Brand/>
+        <Brand />
       </div>
 
       <AuthCard title="Create an account" subtitle="Start applying smarter with AI">
@@ -105,7 +124,7 @@ export const RegisterPage = () => {
           />
 
           <Button className="w-full" size="lg" type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Signing in…' : 'Sign in'}
+            {isSubmitting ? 'Creating account…' : 'Create account'}
           </Button>
         </form>
 
