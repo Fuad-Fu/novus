@@ -15,6 +15,11 @@ import {
   SocialButton,
 } from '../components';
 import { Brand } from '@/components/common';
+import { useNavigate } from "react-router";
+
+import { toast } from 'sonner';
+import { getAuthErrorMessage } from '../utils/authErrors';
+
 
 export const RegisterPage = () => {
   const {
@@ -32,8 +37,9 @@ export const RegisterPage = () => {
     },
   });
 
-  const { signUp } = useAuth();
-  
+  const { signUp, signInWithGoogle } = useAuth();
+  const navigate = useNavigate();
+
   const onSubmit = async (data: RegisterSchema) => {
     try {
 
@@ -43,14 +49,15 @@ export const RegisterPage = () => {
         data.email,
         data.password,
       );
-      // Temporary success feedback
-      alert(
-        "Account created successfully! Please check your email to verify your account."
-      );
-    } catch (error) {
-      console.error(error);
 
-      alert(error instanceof Error ? error.message : "Registration failed.");
+      toast.success(
+        "Account created successfully."
+      );
+
+      navigate("/dashboard");
+
+    } catch (error) {
+      toast.error(getAuthErrorMessage(error));
     }
   };
 
@@ -133,7 +140,12 @@ export const RegisterPage = () => {
         </div>
 
         <div className="mt-6">
-          <SocialButton provider="google">Continue with Google</SocialButton>
+          <SocialButton
+            provider="google"
+            onClick={signInWithGoogle}
+          >
+            Continue with Google
+          </SocialButton>
         </div>
 
         <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">

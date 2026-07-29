@@ -4,7 +4,7 @@ import RootLayout from "@/app/layouts/RootLayout";
 import DashboardLayout from "@/app/layouts/DashboardLayout";
 
 import { LandingPage } from "@/features/landing";
-import { LoginPage, RegisterPage } from "@/features/auth/pages";
+import { LoginPage, RegisterPage, ForgotPasswordPage, ResetPasswordPage } from "@/features/auth/pages";
 import DashboardPage from "@/pages/Dashboard";
 import NotFoundPage from "@/pages/NotFound";
 
@@ -35,6 +35,18 @@ export const router = createBrowserRouter([
             <RegisterPage />
           </PublicRoute>
         ),
+      },
+      {
+        path: "forgot-password",
+        element: (
+          <PublicRoute>
+            <ForgotPasswordPage />
+          </PublicRoute>
+        ),
+      },
+      {
+        path: "reset-password",
+        element: <ResetPasswordPage />,
       },
     ],
   },
