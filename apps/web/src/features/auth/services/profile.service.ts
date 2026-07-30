@@ -20,6 +20,10 @@ export const profileService = {
             full_name?: string;
             avatar_url?: string;
             onboarding_completed?: boolean;
+            job_titles?: string[];
+            experience_level?: string;
+            employment_types?: string[];
+            resume_url?: string | null;
         }
     ) {
         const {
