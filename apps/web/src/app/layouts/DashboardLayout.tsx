@@ -1,10 +1,21 @@
 import { Outlet } from "react-router";
 
+import { Header, Sidebar } from "@/features/dashboard/components";
+
 export default function DashboardLayout() {
     return (
-        <div>
-            <h1>Dashboard Layout</h1>
-            <Outlet />
+        <div className="flex min-h-screen bg-background">
+            {/* Desktop Sidebar */}
+            <Sidebar />
+
+            {/* Main Content */}
+            <div className="flex min-w-0 flex-1 flex-col">
+                <Header />
+
+                <main className="flex-1 overflow-y-auto p-6 lg:p-8">
+                    <Outlet />
+                </main>
+            </div>
         </div>
     );
 }

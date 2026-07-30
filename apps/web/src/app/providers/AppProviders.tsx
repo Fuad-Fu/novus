@@ -5,6 +5,8 @@ import { AuthProvider } from "@/features/auth/providers";
 
 const queryClient = new QueryClient();
 
+import { ThemeProvider } from "@/components/theme/ThemeProvider";
+
 type Props = {
     children: ReactNode;
 };
@@ -12,9 +14,11 @@ type Props = {
 export default function AppProviders({ children }: Props) {
     return (
         <QueryClientProvider client={queryClient}>
-            <AuthProvider>
-                {children}
-            </AuthProvider>
+            <ThemeProvider>
+                <AuthProvider>
+                    {children}
+                </AuthProvider>
+            </ThemeProvider>
         </QueryClientProvider>
     );
 }

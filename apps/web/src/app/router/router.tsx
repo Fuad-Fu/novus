@@ -5,7 +5,7 @@ import DashboardLayout from "@/app/layouts/DashboardLayout";
 
 import { LandingPage } from "@/features/landing";
 import { LoginPage, RegisterPage, ForgotPasswordPage, ResetPasswordPage } from "@/features/auth/pages";
-import DashboardPage from "@/pages/Dashboard";
+import { DashboardPage } from "@/features/dashboard/pages";
 import NotFoundPage from "@/pages/NotFound";
 import { OnboardingPage } from "@/features/onboarding/pages/OnboardingPage";
 import PublicRoute from "./PublicRoute";
