@@ -7,7 +7,7 @@ import { LandingPage } from "@/features/landing";
 import { LoginPage, RegisterPage, ForgotPasswordPage, ResetPasswordPage } from "@/features/auth/pages";
 import DashboardPage from "@/pages/Dashboard";
 import NotFoundPage from "@/pages/NotFound";
-
+import { OnboardingPage } from "@/features/onboarding/pages/OnboardingPage";
 import PublicRoute from "./PublicRoute";
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -49,6 +49,14 @@ export const router = createBrowserRouter([
         element: <ResetPasswordPage />,
       },
     ],
+  },
+  {
+    path: "/onboarding",
+    element: (
+      <ProtectedRoute>
+        <OnboardingPage />
+      </ProtectedRoute>
+    ),
   },
   {
     path: "/dashboard",
