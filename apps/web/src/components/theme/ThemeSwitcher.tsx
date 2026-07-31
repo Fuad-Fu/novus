@@ -1,4 +1,4 @@
-import { Check, Laptop, Moon, MoonIcon, Sun } from "lucide-react";
+import { Check, Laptop, Moon, Sun } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {

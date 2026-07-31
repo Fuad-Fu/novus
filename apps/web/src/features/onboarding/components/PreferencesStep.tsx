@@ -1,11 +1,28 @@
 import { useRef, useState } from "react";
-import type { KeyboardEvent, FocusEvent } from "react";
-import { X } from "lucide-react";
+import type { FocusEvent, KeyboardEvent } from "react";
+import { Check, X } from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+import { cn } from "@/lib/utils";
+
+
 
 interface PreferencesStepProps {
   jobTitles: string[];
   experienceLevel: string;
   employmentTypes: string[];
+
   onAddJobTitle: (title: string) => void;
   onRemoveJobTitle: (title: string) => void;
   onSetExperienceLevel: (level: string) => void;
@@ -37,28 +54,47 @@ export function PreferencesStep({
   onToggleEmploymentType,
 }: PreferencesStepProps) {
   const [inputValue, setInputValue] = useState("");
+
   const [errors, setErrors] = useState<Record<string, boolean>>({});
+
   const inputRef = useRef<HTMLInputElement>(null);
 
   const addTag = (raw: string) => {
-    const val = raw.trim();
-    if (!val) return;
-    onAddJobTitle(val);
+    const value = raw.trim();
+
+    if (!value) return;
+
+    onAddJobTitle(value);
+
     setInputValue("");
-    setErrors((prev) => ({ ...prev, jobTitles: false }));
+
+    setErrors((prev) => ({
+      ...prev,
+      jobTitles: false,
+    }));
   };
 
-  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyDown = (
+    e: KeyboardEvent<HTMLInputElement>
+  ) => {
     if (e.key === "Enter" || e.key === ",") {
       e.preventDefault();
+
       addTag(inputValue);
-    } else if (e.key === "Backspace" && inputValue === "" && jobTitles.length > 0) {
+    }
+
+    if (
+      e.key === "Backspace" &&
+      inputValue === "" &&
+      jobTitles.length > 0
+    ) {
       onRemoveJobTitle(jobTitles[jobTitles.length - 1]);
-      setErrors((prev) => ({ ...prev, jobTitles: false }));
     }
   };
 
-  const handleBlur = (e: FocusEvent<HTMLInputElement>) => {
+  const handleBlur = (
+    e: FocusEvent<HTMLInputElement>
+  ) => {
     setTimeout(() => {
       if (document.activeElement !== inputRef.current) {
         addTag(e.target.value);
@@ -67,124 +103,191 @@ export function PreferencesStep({
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-[25px] font-semibold tracking-tight text-[#14161b]">
+    <div className="space-y-8">
+      <div className="space-y-2">
+        <h1 className="text-3xl font-bold tracking-tight">
           Tell us about your ideal role
         </h1>
-        <p className="mt-1.5 text-[15px] text-[#6b6e79] leading-relaxed">
-          We'll use these preferences to match you with the best opportunities.
+
+        <p className="text-muted-foreground">
+          We'll personalize Novus based on your
+          preferences.
         </p>
       </div>
 
       {/* Job Titles */}
-      <div className="flex flex-col gap-1.5">
-        <label className="text-[13.5px] font-semibold text-[#14161b]">
-          Job titles you're targeting
-        </label>
+
+      <div className="space-y-3">
+        <Label>
+          Job titles
+        </Label>
+
         <div
-          className={[
-            "flex min-h-[44px] flex-wrap items-center gap-1.5 rounded-[6px] border bg-white p-2 transition-all",
-            errors.jobTitles
-              ? "border-red-400 focus-within:outline-2 focus-within:outline-red-400"
-              : "border-[#cfcfc9] focus-within:border-[#1f6f5c] focus-within:outline-2 focus-within:outline-[#1f6f5c] focus-within:outline-offset-1",
-          ].join(" ")}
           onClick={() => inputRef.current?.focus()}
+          className={cn(
+            "flex min-h-12 flex-wrap items-center gap-2 rounded-xl border bg-background p-3 transition-all",
+            errors.jobTitles
+              ? "border-destructive"
+              : "border-border focus-within:border-primary"
+          )}
         >
           {jobTitles.map((title) => (
-            <span
+            <Badge
               key={title}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#efefec] px-2.5 py-1 text-[12.5px] font-semibold text-[#3a3d46]"
+              variant="secondary"
+              className="gap-2 px-3 py-1"
             >
               {title}
+
               <button
                 type="button"
-                onClick={() => {
-                  onRemoveJobTitle(title);
-                  setErrors((prev) => ({ ...prev, jobTitles: false }));
-                }}
-                className="inline-flex h-[15px] w-[15px] items-center justify-center rounded-full hover:bg-black/10"
-                aria-label={`Remove ${title}`}
+                onClick={() =>
+                  onRemoveJobTitle(title)
+                }
               >
-                <X className="h-2.5 w-2.5" strokeWidth={2.5} />
+                <X className="h-3 w-3" />
               </button>
-            </span>
+            </Badge>
           ))}
-          <input
+
+          <Input
             ref={inputRef}
-            type="text"
             value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
+            onChange={(e) =>
+              setInputValue(e.target.value)
+            }
             onKeyDown={handleKeyDown}
             onBlur={handleBlur}
-            placeholder={jobTitles.length === 0 ? "e.g. Frontend Engineer, Product Designer" : ""}
-            className="min-w-[120px] flex-1 border-0 bg-transparent px-1 py-1 text-sm outline-none placeholder:text-[#a7a9b2]"
+            placeholder="Frontend Engineer, Product Designer..."
+            className="h-auto min-w-[180px] flex-1 border-0 bg-transparent p-0 shadow-none focus-visible:ring-0"
           />
         </div>
+
         {errors.jobTitles && (
-          <p className="text-[12.5px] text-red-500">Add at least one job title</p>
+          <p className="text-sm text-destructive">
+            Add at least one job title.
+          </p>
         )}
       </div>
 
-      {/* Experience Level */}
-      <div className="flex flex-col gap-1.5">
-        <label className="text-[13.5px] font-semibold text-[#14161b]">
+      {/* Experience */}
+
+      <div className="space-y-3">
+        <Label>
           Experience level
-        </label>
-        <select
+        </Label>
+
+        <Select
           value={experienceLevel}
-          onChange={(e) => {
-            onSetExperienceLevel(e.target.value);
-            setErrors((prev) => ({ ...prev, experience: false }));
+          onValueChange={(value) => {
+            if (!value) return;
+
+            onSetExperienceLevel(value);
+
+            setErrors((prev) => ({
+              ...prev,
+              experience: false,
+            }));
           }}
-          className={[
-            "h-10 w-full rounded-[6px] border bg-white px-3 text-sm outline-none transition-all",
-            errors.experience
-              ? "border-red-400 focus:outline-2 focus:outline-red-400"
-              : "border-[#cfcfc9] focus:border-[#1f6f5c] focus:outline-2 focus:outline-[#1f6f5c] focus:outline-offset-1",
-          ].join(" ")}
         >
-          <option value="">Select one</option>
-          {EXPERIENCE_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger className="h-11 rounded-xl">
+            <SelectValue placeholder="Select experience level" />
+          </SelectTrigger>
+
+          <SelectContent>
+            {EXPERIENCE_OPTIONS.map((option) => (
+              <SelectItem
+                key={option.value}
+                value={option.value}
+              >
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
         {errors.experience && (
-          <p className="text-[12.5px] text-red-500">Please select your experience level</p>
+          <p className="text-sm text-destructive">
+            Please select your experience level.
+          </p>
         )}
       </div>
 
-      {/* Employment Type */}
-      <div className="flex flex-col gap-1.5">
-        <label className="text-[13.5px] font-semibold text-[#14161b]">Employment type</label>
-        <div className="flex flex-wrap gap-2">
-          {EMPLOYMENT_OPTIONS.map((opt) => {
-            const active = employmentTypes.includes(opt.value);
+      {/* Employment Types */}
+
+      <div className="space-y-3">
+        <Label>
+          Employment type
+        </Label>
+
+        <div className="grid grid-cols-2 gap-3">
+          {EMPLOYMENT_OPTIONS.map((option) => {
+            const active = employmentTypes.includes(
+              option.value
+            );
+
             return (
               <button
-                key={opt.value}
+                key={option.value}
                 type="button"
                 onClick={() => {
-                  onToggleEmploymentType(opt.value);
-                  setErrors((prev) => ({ ...prev, employment: false }));
+                  onToggleEmploymentType(
+                    option.value
+                  );
+
+                  setErrors((prev) => ({
+                    ...prev,
+                    employment: false,
+                  }));
                 }}
-                className={[
-                  "rounded-full border px-4 py-[7px] text-[13.5px] font-semibold transition-all",
+                className={cn(
+                  "flex items-center justify-between rounded-xl border p-4 text-left transition-all",
                   active
-                    ? "border-[#14161b] bg-[#14161b] text-white"
-                    : "border-[#cfcfc9] bg-white text-[#3a3d46] hover:border-[#1f6f5c]",
-                ].join(" ")}
-                aria-pressed={active}
+                    ? "border-primary bg-primary/5"
+                    : "border-border hover:bg-muted"
+                )}
               >
-                {opt.label}
+                <div>
+                  <p className="font-medium">
+                    {option.label}
+                  </p>
+
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {option.value === "remote" &&
+                      "Work from anywhere"}
+
+                    {option.value === "fulltime" &&
+                      "Permanent position"}
+
+                    {option.value === "parttime" &&
+                      "Flexible hours"}
+
+                    {option.value === "internship" &&
+                      "Student or graduate"}
+                  </p>
+                </div>
+
+                <div
+                  className={cn(
+                    "flex h-6 w-6 items-center justify-center rounded-full border transition-all",
+                    active
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border"
+                  )}
+                >
+                  {active && (
+                    <Check className="h-3.5 w-3.5" />
+                  )}
+                </div>
               </button>
             );
           })}
         </div>
+
         {errors.employment && (
-          <p className="text-[12.5px] text-red-500">Select at least one employment type</p>
+          <p className="text-sm text-destructive">
+            Select at least one employment type.
+          </p>
         )}
       </div>
     </div>

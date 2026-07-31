@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import type{ Profile } from "../types/profile";
 
 export const profileService = {
     async getProfile(userId: string) {
@@ -16,15 +17,18 @@ export const profileService = {
     },
 
     async updateProfile(
-        values: {
-            full_name?: string;
-            avatar_url?: string;
-            onboarding_completed?: boolean;
-            job_titles?: string[];
-            experience_level?: string;
-            employment_types?: string[];
-            resume_url?: string | null;
-        }
+        values: Partial<
+            Pick<
+                Profile,
+                | "full_name"
+                | "avatar_url"
+                | "onboarding_completed"
+                | "job_titles"
+                | "experience_level"
+                | "employment_types"
+                | "resume_url"
+            >
+        >
     ) {
         const {
             data: { user },

@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 
-import { Button } from "@/components/ui/button";
 
 import { useProfile } from "@/features/auth/hooks/useProfile";
 
@@ -10,7 +9,6 @@ import { PageHeader } from "../components";
 import {
     ContinueWorking,
     ProfileCompletion,
-    QuickActions,
     RecentActivity,
     StatsGrid,
     AIInsights,
@@ -38,15 +36,7 @@ export default function DashboardPage() {
 
     return (
         <div className="space-y-8">
-            <PageHeader
-                action={
-                    <Button>
-                        New Resume
-                    </Button>
-                }
-            />
-
-            <QuickActions />
+            <PageHeader/>
 
             <StatsGrid />
 

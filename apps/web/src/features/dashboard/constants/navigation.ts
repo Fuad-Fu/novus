@@ -1,5 +1,6 @@
 import {
     LayoutDashboard,
+    Mail,
     FileText,
     Briefcase,
     Sparkles,
@@ -15,6 +16,11 @@ export const navigation: NavigationItem[] = [
         icon: LayoutDashboard,
     },
     {
+        title: "Job Digest",
+        href: "/dashboard/job-digest",
+        icon: Mail,
+    },
+    {
         title: "Resumes",
         href: "/dashboard/resumes",
         icon: FileText,
@@ -26,7 +32,7 @@ export const navigation: NavigationItem[] = [
     },
     {
         title: "AI Coach",
-        href: "/dashboard/ai",
+        href: "/dashboard/ai-coach",
         icon: Sparkles,
     },
     {

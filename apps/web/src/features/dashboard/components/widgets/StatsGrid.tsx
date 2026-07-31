@@ -1,7 +1,8 @@
 import {
-    BriefcaseBusiness,
+    Briefcase,
     Bot,
     FileText,
+    Mail,
 } from "lucide-react";
 
 import { StatCard } from "./StatCard";
@@ -19,26 +20,33 @@ export function StatsGrid() {
                 </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                 <StatCard
-                    title="Resumes"
-                    value={2}
+                    title="Active matches in your digest"
+                    value={5}
+                    icon={Mail}
+                    description="Ready to review"
+                />
+
+                <StatCard
+                    title="Applications sent"
+                    value={4}
+                    icon={Briefcase}
+                    description="Tracked by Novus"
+                />
+
+                <StatCard
+                    title="Response rate"
+                    value="25%"
                     icon={FileText}
-                    description="Created"
+                    description="Companies replied"
                 />
 
                 <StatCard
-                    title="Applications"
-                    value={14}
-                    icon={BriefcaseBusiness}
-                    description="Tracked"
-                />
-
-                <StatCard
-                    title="AI Sessions"
-                    value={8}
+                    title="Average match score"
+                    value="75%"
                     icon={Bot}
-                    description="Completed"
+                    description="Across all matches"
                 />
             </div>
         </section>
