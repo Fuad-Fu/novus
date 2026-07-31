@@ -1,81 +1,112 @@
-import { CheckCircle2, Circle } from "lucide-react";
+import {
+    CheckCircle2,
+    Circle,
+    ArrowRight,
+} from "lucide-react";
 
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 
 import { useProfileStore } from "@/features/auth/stores/profile.store";
 
 export function ProfileCompletion() {
     const profile = useProfileStore((state) => state.profile);
 
-    const items = [
+    const sections = [
         {
-            label: "Profile created",
-            completed: true,
-        },
-        {
-            label: "Full name added",
+            title: "Personal Information",
             completed: !!profile?.full_name,
         },
         {
-            label: "Avatar uploaded",
-            completed: !!profile?.avatar_url,
+            title: "Career Preferences",
+            completed:
+                !!profile?.job_titles?.length &&
+                !!profile?.experience_level,
         },
         {
-            label: "Onboarding completed",
-            completed: !!profile?.onboarding_completed,
+            title: "Resume Uploaded",
+            completed: !!profile?.resume_url,
+        },
+        {
+            title: "Skills",
+            completed: false,
+        },
+        {
+            title: "Portfolio",
+            completed: false,
         },
     ];
 
-    const completed = items.filter((item) => item.completed).length;
+    const completed = sections.filter(
+        (section) => section.completed
+    ).length;
 
     const percentage = Math.round(
-        (completed / items.length) * 100
+        (completed / sections.length) * 100
     );
 
     return (
-        <div className="rounded-xl border bg-card p-6">
-            <div className="space-y-2">
-                <h2 className="text-lg font-semibold">
-                    Complete Your Profile
-                </h2>
+        <Card className="rounded-2xl p-6">
+            <div className="space-y-6">
+                <div>
+                    <h2 className="font-semibold">
+                        Profile Completion
+                    </h2>
 
-                <p className="text-sm text-muted-foreground">
-                    Complete your profile to unlock the full Novus experience.
-                </p>
-            </div>
+                    <p className="text-sm text-muted-foreground">
+                        Complete your profile to unlock the best recommendations.
+                    </p>
+                </div>
 
-            <Progress
-                value={percentage}
-                className="mt-6"
-            />
-
-            <p className="mt-2 text-sm text-muted-foreground">
-                {percentage}% completed
-            </p>
-
-            <div className="mt-6 space-y-3">
-                {items.map((item) => (
-                    <div
-                        key={item.label}
-                        className="flex items-center justify-between"
-                    >
-                        <span className="text-sm">
-                            {item.label}
+                <div>
+                    <div className="mb-2 flex items-center justify-between">
+                        <span className="text-sm text-muted-foreground">
+                            Progress
                         </span>
 
-                        {item.completed ? (
-                            <CheckCircle2 className="h-5 w-5 text-green-500" />
-                        ) : (
-                            <Circle className="h-5 w-5 text-muted-foreground" />
-                        )}
+                        <span className="font-semibold">
+                            {percentage}%
+                        </span>
                     </div>
-                ))}
-            </div>
 
-            <Button className="mt-6 w-full">
-                Complete Profile
-            </Button>
-        </div>
+                    <div className="h-2 rounded-full bg-muted">
+                        <div
+                            className="h-full rounded-full bg-primary transition-all"
+                            style={{
+                                width: `${percentage}%`,
+                            }}
+                        />
+                    </div>
+                </div>
+
+                <div className="space-y-3">
+                    {sections.map((section) => (
+                        <div
+                            key={section.title}
+                            className="flex items-center gap-3"
+                        >
+                            {section.completed ? (
+                                <CheckCircle2 className="size-5 text-primary" />
+                            ) : (
+                                <Circle className="size-5 text-muted-foreground" />
+                            )}
+
+                            <span className="text-sm">
+                                {section.title}
+                            </span>
+                        </div>
+                    ))}
+                </div>
+
+                <Button
+                    className="w-full"
+                    variant="outline"
+                >
+                    Complete Profile
+
+                    <ArrowRight className="ml-2 size-4" />
+                </Button>
+            </div>
+        </Card>
     );
 }

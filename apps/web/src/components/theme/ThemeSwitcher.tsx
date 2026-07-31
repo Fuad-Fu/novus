@@ -1,4 +1,4 @@
-import { Check, Laptop, Moon, Sun } from "lucide-react";
+import { Check, Laptop, Moon, MoonIcon, Sun } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -34,9 +34,19 @@ export function ThemeSwitcher() {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger
+                className="
+            flex
+            w-full
+            items-center
+            justify-start
+            p-1
+            transition-colors
+            hover:bg-accent
+          "
                 render={
                     <Button variant="ghost">
-                        Appearance
+                        <Moon />
+                        Theme
                     </Button>
                 }
             />

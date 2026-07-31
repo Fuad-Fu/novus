@@ -1,16 +1,25 @@
-import {
-    PageHeader,
-} from "../components";
-
-import { StatsGrid, QuickActions, ProfileCompletion, RecentActivity } from "../components/widgets";
-import { Button } from "@/components/ui/button";
-import { useProfile } from "@/features/auth/hooks/useProfile";
-import { useNavigate } from "react-router";
 import { useEffect } from "react";
+import { useNavigate } from "react-router";
+
+import { Button } from "@/components/ui/button";
+
+import { useProfile } from "@/features/auth/hooks/useProfile";
+
+import { PageHeader } from "../components";
+
+import {
+    ContinueWorking,
+    ProfileCompletion,
+    QuickActions,
+    RecentActivity,
+    StatsGrid,
+    AIInsights,
+} from "../components/widgets";
+
 
 export default function DashboardPage() {
-
     const navigate = useNavigate();
+
     const { profile, loading } = useProfile();
 
     useEffect(() => {
@@ -19,11 +28,10 @@ export default function DashboardPage() {
         }
     }, [profile, loading, navigate]);
 
-
     if (loading) {
         return (
             <div className="flex h-[50vh] items-center justify-center">
-                <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#14161b] border-t-transparent" />
+                <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
             </div>
         );
     }
@@ -31,25 +39,29 @@ export default function DashboardPage() {
     return (
         <div className="space-y-8">
             <PageHeader
-                title="Dashboard"
-                description="Welcome back! Here's your job search overview."
-                actions={
+                action={
                     <Button>
                         New Resume
                     </Button>
                 }
             />
 
+            <QuickActions />
+
             <StatsGrid />
 
-            <div className="grid gap-8 lg:grid-cols-3">
-                <div className="space-y-8 lg:col-span-2">
-                    <QuickActions />
+            <div className="grid gap-8 xl:grid-cols-3">
+                <div className="space-y-8 xl:col-span-2">
+                    <ContinueWorking />
 
                     <RecentActivity />
                 </div>
 
-                <ProfileCompletion />
+                <div className="space-y-8">
+                    <AIInsights />
+
+                    <ProfileCompletion />
+                </div>
             </div>
         </div>
     );

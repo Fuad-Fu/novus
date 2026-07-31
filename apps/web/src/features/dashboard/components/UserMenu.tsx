@@ -42,7 +42,17 @@ export function UserMenu() {
 
     return (
         <DropdownMenu>
-            <DropdownMenuTrigger className="rounded-full outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring">
+            <DropdownMenuTrigger
+                    className="
+            flex
+            w-full
+            items-center
+            justify-between
+            rounded-xl
+            p-2
+            transition-colors
+            hover:bg-accent
+          ">
                 <Avatar>
                     <AvatarImage
                         src={profile?.avatar_url ?? undefined}

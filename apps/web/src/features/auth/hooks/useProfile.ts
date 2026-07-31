@@ -3,6 +3,21 @@ import { useCallback } from "react";
 import { profileService } from "../services/profile.service";
 import { useProfileStore } from "../stores/profile.store";
 
+import type { Profile } from "../types/profile";
+
+type UpdateProfileInput = Partial<
+    Pick<
+        Profile,
+        | "full_name"
+        | "avatar_url"
+        | "onboarding_completed"
+        | "job_titles"
+        | "experience_level"
+        | "employment_types"
+        | "resume_url"
+    >
+>;
+
 export function useProfile() {
     const {
         profile,
@@ -12,12 +27,9 @@ export function useProfile() {
     } = useProfileStore();
 
     const updateProfile = useCallback(
-        async (values: {
-            full_name?: string;
-            avatar_url?: string;
-            onboarding_completed?: boolean;
-        }) => {
-            const updatedProfile = await profileService.updateProfile(values);
+        async (values: UpdateProfileInput) => {
+            const updatedProfile =
+                await profileService.updateProfile(values);
 
             setProfile(updatedProfile);
         },

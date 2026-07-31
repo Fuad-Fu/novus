@@ -1,29 +1,43 @@
 import type { LucideIcon } from "lucide-react";
 
-type StatCardProps = {
+import { Card } from "@/components/ui/card";
+
+interface StatCardProps {
     title: string;
-    value: number;
+    value: string | number;
     icon: LucideIcon;
-};
+    description?: string;
+}
 
 export function StatCard({
     title,
     value,
     icon: Icon,
+    description,
 }: StatCardProps) {
     return (
-        <div className="rounded-xl border bg-card p-6">
-            <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">
-                    {title}
-                </span>
+        <Card className="rounded-2xl p-5 transition-all duration-200 hover:shadow-md">
+            <div className="flex items-start justify-between">
+                <div className="space-y-1">
+                    <p className="text-sm text-muted-foreground">
+                        {title}
+                    </p>
 
-                <Icon className="h-5 w-5 text-muted-foreground" />
-            </div>
+                    <h3 className="text-3xl font-bold tracking-tight">
+                        {value}
+                    </h3>
 
-            <div className="mt-6 text-3xl font-bold">
-                {value}
+                    {description && (
+                        <p className="text-xs text-muted-foreground">
+                            {description}
+                        </p>
+                    )}
+                </div>
+
+                <div className="rounded-xl bg-primary/10 p-3">
+                    <Icon className="size-5 text-primary" />
+                </div>
             </div>
-        </div>
+        </Card>
     );
 }

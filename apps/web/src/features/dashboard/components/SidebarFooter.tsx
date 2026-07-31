@@ -1,4 +1,4 @@
-import { Ellipsis, LogOut, Moon, Settings, User } from "lucide-react";
+import { Ellipsis, LogOut, Settings, User } from "lucide-react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
@@ -12,6 +12,8 @@ import {
 
 import { useAuth } from "@/features/auth/hooks";
 import { useProfileStore } from "@/features/auth/stores/profile.store";
+
+import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
 
 import { UserAvatar } from "./UserAvatar";
 
@@ -99,23 +101,18 @@ export function SidebarFooter() {
                     <DropdownMenuItem
                         onClick={() => toast.info("Profile coming soon")}
                     >
-                        <User className="mr-2 h-4 w-4" />
+                        <User  />
                         Profile
                     </DropdownMenuItem>
 
                     <DropdownMenuItem
                         onClick={() => toast.info("Settings coming soon")}
                     >
-                        <Settings className="mr-2 h-4 w-4" />
+                        <Settings />
                         Settings
                     </DropdownMenuItem>
 
-                    <DropdownMenuItem
-                        onClick={() => toast.info("Theme switch coming soon")}
-                    >
-                        <Moon className="mr-2 h-4 w-4" />
-                        Theme
-                    </DropdownMenuItem>
+                    <ThemeSwitcher />
 
                     <DropdownMenuSeparator />
 
@@ -123,7 +120,7 @@ export function SidebarFooter() {
                         onClick={handleLogout}
                         variant="destructive"
                     >
-                        <LogOut className="mr-2 h-4 w-4" />
+                        <LogOut />
                         Sign Out
                     </DropdownMenuItem>
 
