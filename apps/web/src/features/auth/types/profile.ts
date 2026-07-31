@@ -1,13 +1,18 @@
 export interface Profile {
     id: string;
     email: string;
-    fullName: string | null;
-    avatarUrl: string | null;
-    onboardingCompleted: boolean;
-    jobTitles?: string[] | null;
-    experienceLevel?: string | null;
-    employmentTypes?: string[] | null;
-    resumeUrl?: string | null;
-    createdAt: string;
-    updatedAt: string;
+
+    full_name: string | null;
+    avatar_url: string | null;
+
+    onboarding_completed: boolean;
+
+    job_titles?: string[] | null;
+    experience_level?: string | null;
+    employment_types?: string[] | null;
+
+    resume_url?: string | null;
+
+    created_at: string;
+    updated_at: string;
 }

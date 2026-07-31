@@ -1,12 +1,6 @@
 import { create } from "zustand";
 
-interface Profile {
-    id: string;
-    email: string;
-    full_name: string | null;
-    avatar_url: string | null;
-    onboarding_completed: boolean;
-}
+import type { Profile } from "../types/profile";
 
 interface ProfileState {
     profile: Profile | null;
