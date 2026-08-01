@@ -20,6 +20,7 @@ import NotFoundPage from "@/pages/NotFound";
 
 import PublicRoute from "./PublicRoute";
 import ProtectedRoute from "./ProtectedRoute";
+import { ProfilePage } from "@/features/profile";
 
 export const router = createBrowserRouter([
   {
@@ -86,6 +87,10 @@ export const router = createBrowserRouter([
       {
         path: "job-digest",
         element: <JobDigestPage />,
+      },
+      {
+        path: "profile",
+        element: <ProfilePage />,
       },
     ],
   },

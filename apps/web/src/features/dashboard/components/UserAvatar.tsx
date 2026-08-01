@@ -1,31 +1,34 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useProfileStore } from "@/features/auth/stores/profile.store";
 
-interface UserAvatarProps {
-    size?: "sm" | "md" | "lg";
-}
 
-const sizes = {
-    sm: "h-8 w-8",
-    md: "h-10 w-10",
-    lg: "h-14 w-14",
-};
-
-export function UserAvatar({ size = "md" }: UserAvatarProps) {
+export function UserAvatar() {
     const profile = useProfileStore((state) => state.profile);
 
-    const initials =
-        profile?.full_name
-            ?.split(" ")
-            .map((name) => name[0])
-            .join("")
+    function getInitials(name: string): string {
+        return name
+            .split(" ")
+            .filter(Boolean)
             .slice(0, 2)
-            .toUpperCase() ?? "U";
+            .map((w) => w[0])
+            .join("")
+            .toUpperCase();
+    }
 
     return (
-        <Avatar className={sizes[size]}>
-            <AvatarImage src={profile?.avatar_url ?? undefined} />
-            <AvatarFallback>{initials}</AvatarFallback>
-        </Avatar>
+        <div className="relative shrink-0 w-10 h-10">
+            <div className="flex h-full w-full items-center justify-center rounded-full bg-primary text-primary-foreground overflow-hidden">
+                {profile?.avatar_url ? (
+                    <img
+                        src={profile?.avatar_url ?? undefined}
+                        alt={profile?.full_name ?? "User"}
+                        className="h-full w-full object-cover"
+                    />
+                ) : (
+                    <span className="font-bold text-md">
+                        {getInitials(profile?.full_name ?? "User")}
+                    </span>
+                )}
+            </div>
+        </div>
     );
 }

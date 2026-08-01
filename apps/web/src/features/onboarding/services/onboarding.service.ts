@@ -10,6 +10,16 @@ export const onboardingService = {
 
     if (!user) throw new Error("Not authenticated");
 
+    const { data: files } = await supabase.storage
+      .from("resumes")
+      .list(user.id);
+
+    if (files && files.length > 0) {
+      await supabase.storage
+        .from("resumes")
+        .remove(files.map((f) => `${user.id}/${f.name}`));
+    }
+
     const fileExt = file.name.split(".").pop();
     const filePath = `${user.id}/resume-${Date.now()}.${fileExt}`;
 
