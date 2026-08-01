@@ -4,10 +4,20 @@ import RootLayout from "@/app/layouts/RootLayout";
 import DashboardLayout from "@/app/layouts/DashboardLayout";
 
 import { LandingPage } from "@/features/landing";
-import { LoginPage, RegisterPage, ForgotPasswordPage, ResetPasswordPage } from "@/features/auth/pages";
+import {
+  LoginPage,
+  RegisterPage,
+  ForgotPasswordPage,
+  ResetPasswordPage,
+} from "@/features/auth/pages";
+
 import { DashboardPage } from "@/features/dashboard/pages";
-import NotFoundPage from "@/pages/NotFound";
+import { JobDigestPage } from "@/features/job-digest";
+
 import { OnboardingPage } from "@/features/onboarding/pages/OnboardingPage";
+
+import NotFoundPage from "@/pages/NotFound";
+
 import PublicRoute from "./PublicRoute";
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -50,6 +60,7 @@ export const router = createBrowserRouter([
       },
     ],
   },
+
   {
     path: "/onboarding",
     element: (
@@ -58,6 +69,7 @@ export const router = createBrowserRouter([
       </ProtectedRoute>
     ),
   },
+
   {
     path: "/dashboard",
     element: (
@@ -70,8 +82,14 @@ export const router = createBrowserRouter([
         index: true,
         element: <DashboardPage />,
       },
+
+      {
+        path: "job-digest",
+        element: <JobDigestPage />,
+      },
     ],
   },
+
   {
     path: "*",
     element: <NotFoundPage />,
