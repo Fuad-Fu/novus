@@ -28,19 +28,25 @@ export interface Job {
 
     title: string;
 
-    company: Company;
+    companyName: string;
+
+    companyLogo: string | null;
 
     location: string;
 
-    employmentType: EmploymentType;
+    employmentType: string;
 
-    experienceLevel: JobExperienceLevel;
+    experienceLevel: string;
 
     postedAt: string;
 
     matchScore: number;
 
-    insight: MatchInsight;
+    summary: string;
+
+    missingSkills: string[];
+
+    status: "pending" | "approved" | "dismissed";
 }
 
 export type JobSort =

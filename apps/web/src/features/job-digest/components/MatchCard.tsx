@@ -41,7 +41,7 @@ export function MatchCard({
                         </h3>
 
                         <p className="mt-1 text-sm text-muted-foreground">
-                            {job.company.name}
+                            {job.companyName}
                         </p>
 
                         <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
@@ -70,7 +70,7 @@ export function MatchCard({
                 </p>
 
                 <div className="mt-2 flex flex-wrap gap-2">
-                    {job.insight.missingSkills.map((skill) => (
+                    {job.missingSkills.map((skill) => (
                         <span
                             key={skill}
                             className="rounded-full bg-muted px-3 py-1 text-xs font-medium"
@@ -84,7 +84,7 @@ export function MatchCard({
             {/* AI Insight */}
             <div className="mt-5 rounded-lg bg-muted/60 p-4">
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                    {job.insight.summary}
+                    {job.summary}
                 </p>
             </div>
 

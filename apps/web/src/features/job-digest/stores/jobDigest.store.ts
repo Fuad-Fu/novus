@@ -1,40 +1,55 @@
 import { create } from "zustand";
 
-import type { Job, JobDigestFilters } from "../types/job";
+import { jobDigestService } from "../services/jobDigest.service";
+import type { Job, JobDigestFilters, JobSort } from "../types";
 
 interface JobDigestState {
     jobs: Job[];
-
     loading: boolean;
 
     filters: JobDigestFilters;
 
-    setJobs: (jobs: Job[]) => void;
-
-    setLoading: (loading: boolean) => void;
+    fetchJobs: () => Promise<void>;
+    refresh: () => Promise<void>;
 
     setSearch: (search: string) => void;
+    setSort: (sort: JobSort) => void;
 
-    setSort: (sort: JobDigestFilters["sort"]) => void;
-
-    clear: () => void;
+    approveJob: (id: string) => Promise<void>;
+    dismissJob: (id: string) => Promise<void>;
 }
 
-const initialFilters: JobDigestFilters = {
-    search: "",
-    sort: "match",
-};
-
-export const useJobDigestStore = create<JobDigestState>((set) => ({
+export const useJobDigestStore = create<JobDigestState>((set, get) => ({
     jobs: [],
-
     loading: false,
 
-    filters: initialFilters,
+    filters: {
+        search: "",
+        sort: "match",
+    },
 
-    setJobs: (jobs) => set({ jobs }),
+    fetchJobs: async () => {
+        set({ loading: true });
 
-    setLoading: (loading) => set({ loading }),
+        try {
+            const jobs = await jobDigestService.getJobs();
+
+            set({
+                jobs,
+                loading: false,
+            });
+        } catch (error) {
+            console.error("Failed to fetch jobs:", error);
+
+            set({
+                loading: false,
+            });
+        }
+    },
+
+    refresh: async () => {
+        await get().fetchJobs();
+    },
 
     setSearch: (search) =>
         set((state) => ({
@@ -52,10 +67,19 @@ export const useJobDigestStore = create<JobDigestState>((set) => ({
             },
         })),
 
-    clear: () =>
-        set({
-            jobs: [],
-            loading: false,
-            filters: initialFilters,
-        }),
+    approveJob: async (id) => {
+        await jobDigestService.approveJob(id);
+
+        set((state) => ({
+            jobs: state.jobs.filter((job) => job.id !== id),
+        }));
+    },
+
+    dismissJob: async (id) => {
+        await jobDigestService.dismissJob(id);
+
+        set((state) => ({
+            jobs: state.jobs.filter((job) => job.id !== id),
+        }));
+    },
 }));

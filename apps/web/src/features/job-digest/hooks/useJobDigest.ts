@@ -1,43 +1,67 @@
-import { useCallback, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-import { jobDigestService } from "../services/jobDigest.service";
 import { useJobDigestStore } from "../stores/jobDigest.store";
+import type { Job } from "../types";
 
 export function useJobDigest() {
     const {
         jobs,
         loading,
         filters,
-        setJobs,
-        setLoading,
+        fetchJobs,
         setSearch,
         setSort,
+        approveJob,
+        dismissJob,
     } = useJobDigestStore();
 
-    const fetchJobs = useCallback(async () => {
-        setLoading(true);
-
-        try {
-            const data = await jobDigestService.getJobs();
-
-            setJobs(data);
-        } finally {
-            setLoading(false);
-        }
-    }, [setJobs, setLoading]);
+    const [selectedJob, setSelectedJob] = useState<Job | null>(null);
 
     useEffect(() => {
-        void fetchJobs();
+        fetchJobs();
     }, [fetchJobs]);
 
-    return {
-        jobs,
-        loading,
-        filters,
+    const filteredJobs = useMemo(() => {
+        let data = [...jobs];
 
-        fetchJobs,
+        if (filters.search) {
+            const query = filters.search.toLowerCase();
+
+            data = data.filter(
+                (job) =>
+                    job.title.toLowerCase().includes(query) ||
+                    job.companyName.toLowerCase().includes(query)
+            );
+        }
+
+        switch (filters.sort) {
+            case "match":
+                data.sort((a, b) => b.matchScore - a.matchScore);
+                break;
+
+            case "recent":
+                // TODO: Replace with actual date sorting once postedAt becomes a Date/timestamp.
+                break;
+        }
+
+        return data;
+    }, [jobs, filters]);
+
+    return {
+        jobs: filteredJobs,
+        loading,
+
+        filters,
 
         setSearch,
         setSort,
+
+        selectedJob,
+        setSelectedJob,
+
+        approveJob,
+        dismissJob,
+
+        refresh: fetchJobs,
     };
 }
