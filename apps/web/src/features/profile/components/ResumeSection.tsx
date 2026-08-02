@@ -1,8 +1,9 @@
-import { FileText, Upload } from "lucide-react";
+import { FileText, Sparkles, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useResumeStore } from "../stores";
 import { useEffect } from "react";
 import { useProfileStore } from "@/features/auth";
+import { useNavigate } from "react-router";
 
 function formatFileSize(bytes: number): string {
     const kb = bytes / 1024;
@@ -29,15 +30,18 @@ export function ResumeSection({ fetchResumeInfo, onReplace }: ResumeSectionProps
 
     const { resume } = useResumeStore();
     const { profile } = useProfileStore();
+    const navigate = useNavigate();
 
-    useEffect(() => {
-        if (resume) return;
+    const handleReview = () => navigate("../resume-review");
 
-        fetchResumeInfo().catch(console.error);
+        useEffect(() => {
+            if (resume) return;
 
-        // We intentionally fetch only once on initial mount.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+            fetchResumeInfo().catch(console.error);
+
+            // We intentionally fetch only once on initial mount.
+            // eslint-disable-next-line react-hooks/exhaustive-deps
+        }, []);
 
 
 
@@ -46,10 +50,21 @@ export function ResumeSection({ fetchResumeInfo, onReplace }: ResumeSectionProps
             {profile?.resume_url &&
                 <div className="flex items-center justify-between mb-3">
                     <span className="text-sm font-semibold">Resume</span>
-                    <Button variant="outline" size="sm" onClick={onReplace}>
-                        Replace
-                    </Button>
-                </div>}
+
+                    <div className="flex items-center gap-5">
+                        <Button variant="outline" size="sm" onClick={handleReview}>
+                            <Sparkles className="mr-1.5 h-3 w-3" />
+                            AI Review
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={onReplace}>
+                            <FileText className="mr-1.5 h-3 w-3" />
+                            Replace
+                        </Button>
+                    </div>
+                </div>
+
+
+            }
 
             {profile?.resume_url ? (
                 <>

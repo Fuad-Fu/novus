@@ -16,22 +16,22 @@ export const navigation: NavigationItem[] = [
         icon: LayoutDashboard,
     },
     {
-        title: "Job Digest",
+        title: "Job Matches",
         href: "/dashboard/job-digest",
-        icon: Mail,
+        icon: Briefcase,
     },
     {
         title: "Applications",
         href: "/dashboard/applications",
-        icon: Briefcase,
+        icon: Mail,
     },
     {
-        title: "AI Coach",
-        href: "/dashboard/ai-coach",
+        title: "Resume Review",
+        href: "/dashboard/resume-review",
         icon: Sparkles,
     },
     {
-        title: "Resume & Profile",
+        title: "Profile",
         href: "/dashboard/profile",
         icon: FileText,
     },

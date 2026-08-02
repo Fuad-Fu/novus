@@ -23,6 +23,7 @@ import ProtectedRoute from "./ProtectedRoute";
 import { ProfilePage } from "@/features/profile";
 import { SettingsPage } from "@/features/settings";
 import { ApplicationsPage } from "@/features/applications";
+import { ResumeReviewPage } from "@/features/resume-review";
 
 export const router = createBrowserRouter([
   {
@@ -93,6 +94,10 @@ export const router = createBrowserRouter([
       {
         path: "applications",
         element: <ApplicationsPage />,
+      },
+      {
+        path: "resume-review",
+        element: <ResumeReviewPage />,
       },
       {
         path: "profile",
