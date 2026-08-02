@@ -22,6 +22,7 @@ import PublicRoute from "./PublicRoute";
 import ProtectedRoute from "./ProtectedRoute";
 import { ProfilePage } from "@/features/profile";
 import { SettingsPage } from "@/features/settings";
+import { ApplicationsPage } from "@/features/applications";
 
 export const router = createBrowserRouter([
   {
@@ -88,6 +89,10 @@ export const router = createBrowserRouter([
       {
         path: "job-digest",
         element: <JobDigestPage />,
+      },
+      {
+        path: "applications",
+        element: <ApplicationsPage />,
       },
       {
         path: "profile",
