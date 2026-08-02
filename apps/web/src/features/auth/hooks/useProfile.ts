@@ -36,10 +36,28 @@ export function useProfile() {
         [setProfile]
     );
 
+    const uploadAvatar = async (file: File) => {
+        const url = await profileService.uploadAvatar(file);
+
+        await updateProfile({
+            avatar_url: url,
+        });
+    };
+
+    const updateName = async (fullName: string) => {
+        const profile = await profileService.updateName(fullName);
+
+        setProfile(profile);
+
+        return profile;
+    };
+
     return {
         profile,
         loading,
         updateProfile,
+        uploadAvatar,
+        updateName,
         clear,
     };
 }

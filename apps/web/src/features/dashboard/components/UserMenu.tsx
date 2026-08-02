@@ -1,5 +1,5 @@
 import { LogOut, Settings, User } from "lucide-react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 
 import { useAuth } from "@/features/auth/hooks";
 import { useProfileStore } from "@/features/auth/stores/profile.store";
@@ -14,11 +14,7 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-import {
-    Avatar,
-    AvatarFallback,
-    AvatarImage,
-} from "@/components/ui/avatar";
+import { UserAvatar } from "./UserAvatar";
 
 export function UserMenu() {
     const profile = useProfileStore((state) => state.profile);
@@ -26,19 +22,24 @@ export function UserMenu() {
     const { signOut } = useAuth();
 
     const navigate = useNavigate();
+    const location = useLocation();
 
     async function handleLogout() {
         await signOut();
         navigate("/");
     }
 
-    const initials =
-        profile?.full_name
-            ?.split(" ")
-            .map((part) => part[0])
-            .join("")
-            .slice(0, 2)
-            .toUpperCase() ?? "U";
+    const handleProfile = () => {
+        if (location.pathname !== "/dashboard/profile"){
+            navigate("/dashboard/profile")
+        }
+    }
+
+    const handleSettings = () => {
+        if (location.pathname !== "/dashboard/settings"){
+            navigate("/dashboard/settings")
+        }
+    }
 
     return (
         <DropdownMenu>
@@ -53,15 +54,7 @@ export function UserMenu() {
             transition-colors
             hover:bg-accent
           ">
-                <Avatar>
-                    <AvatarImage
-                        src={profile?.avatar_url ?? undefined}
-                        alt={profile?.full_name ?? "User"}
-                        sizes="lg"
-                    />
-
-                    <AvatarFallback>{initials}</AvatarFallback>
-                </Avatar>
+                <UserAvatar/>
             </DropdownMenuTrigger>
 
             <DropdownMenuContent
@@ -77,12 +70,12 @@ export function UserMenu() {
 
                 <DropdownMenuSeparator />
 
-                <DropdownMenuItem>
+                <DropdownMenuItem onClick={handleProfile}>
                     <User />
                     Profile
                 </DropdownMenuItem>
 
-                <DropdownMenuItem>
+                <DropdownMenuItem onClick={handleSettings}>
                     <Settings />
                     Settings
                 </DropdownMenuItem>

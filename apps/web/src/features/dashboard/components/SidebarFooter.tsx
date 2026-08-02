@@ -1,5 +1,5 @@
 import { Ellipsis, LogOut, Settings, User } from "lucide-react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import {
@@ -19,6 +19,7 @@ import { UserAvatar } from "./UserAvatar";
 
 export function SidebarFooter() {
     const navigate = useNavigate();
+    const location = useLocation();
 
     const profile = useProfileStore((state) => state.profile);
 
@@ -30,6 +31,18 @@ export function SidebarFooter() {
         toast.success("Signed out successfully.");
 
         navigate("/");
+    }
+
+    const handleProfile = () => {
+        if (location.pathname !== "/dashboard/profile"){
+            navigate("/dashboard/profile")
+        }
+    }
+
+    const handleSettings = () => {
+        if (location.pathname !== "/dashboard/settings"){
+            navigate("/dashboard/settings")
+        }
     }
 
     return (
@@ -99,14 +112,14 @@ export function SidebarFooter() {
                     <DropdownMenuSeparator />
 
                     <DropdownMenuItem
-                        onClick={() => toast.info("Profile coming soon")}
+                        onClick={handleProfile}
                     >
                         <User  />
                         Profile
                     </DropdownMenuItem>
 
                     <DropdownMenuItem
-                        onClick={() => toast.info("Settings coming soon")}
+                        onClick={handleSettings}
                     >
                         <Settings />
                         Settings

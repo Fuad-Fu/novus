@@ -21,11 +21,6 @@ export const navigation: NavigationItem[] = [
         icon: Mail,
     },
     {
-        title: "Resumes",
-        href: "/dashboard/resumes",
-        icon: FileText,
-    },
-    {
         title: "Applications",
         href: "/dashboard/applications",
         icon: Briefcase,
@@ -34,6 +29,11 @@ export const navigation: NavigationItem[] = [
         title: "AI Coach",
         href: "/dashboard/ai-coach",
         icon: Sparkles,
+    },
+    {
+        title: "Resume & Profile",
+        href: "/dashboard/profile",
+        icon: FileText,
     },
     {
         title: "Settings",
