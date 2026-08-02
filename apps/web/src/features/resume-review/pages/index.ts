@@ -1,0 +1,1 @@
+export { default as ResumeReviewPage } from "./ResumeReviewPage";
