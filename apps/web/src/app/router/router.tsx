@@ -21,6 +21,7 @@ import NotFoundPage from "@/pages/NotFound";
 import PublicRoute from "./PublicRoute";
 import ProtectedRoute from "./ProtectedRoute";
 import { ProfilePage } from "@/features/profile";
+import { SettingsPage } from "@/features/settings";
 
 export const router = createBrowserRouter([
   {
@@ -91,6 +92,10 @@ export const router = createBrowserRouter([
       {
         path: "profile",
         element: <ProfilePage />,
+      },
+      {
+        path: "settings",
+        element: <SettingsPage />,
       },
     ],
   },
