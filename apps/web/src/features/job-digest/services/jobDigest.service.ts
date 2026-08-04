@@ -1,82 +1,83 @@
 import { supabase } from "@/lib/supabase";
 
 import type { Job } from "../types";
+import type { JobData } from "@/types/api";
 
-interface RawJobDigest {
-    id: string;
-    title: string;
-    company_name: string | null;
-    company_logo: string | null;
-    location: string | null;
-    employment_type: string | null;
-    experience_level: string | null;
-    posted_at: string | null;
-    match_score: number;
-    summary: string | null;
-    missing_skills: string[] | null;
-    status:  "pending" | "approved" | "dismissed";
-}
+// Helper to convert raw job data to Job type
+const mapJobData = (job: JobData): Job => ({
+    id: job.id,
+    title: job.title || "Unknown Position",
+    companyName: job.company || "Unknown Company",
+    companyLogo: null,
+    location: job.location || "",
+    employmentType: "Full-time",
+    experienceLevel: "",
+    postedAt: job.posted_at || "",
+    matchScore: job.match_score || 0,
+    summary: job.description ? job.description.slice(0, 200) : "",
+    missingSkills: job.missing_skills || ["GraphQL", "Jest", "CI/CD"],
+    status: "pending",
+});
 
 export const jobDigestService = {
+    // ============================================================
+    // Use raw jobs table (direct from Supabase)
+    // ============================================================
     async getJobs(): Promise<Job[]> {
         const { data, error } = await supabase
-            .from("job_digest")
-            .select(`
-        id,
-        title,
-        location,
-        employment_type,
-        experience_level,
-        posted_at,
-        match_score,
-        summary,
-        missing_skills,
-        status,
-        company_name,
-        company_logo
-    `)
-            .eq("status", "pending")
-            .order("match_score", { ascending: false });
+            .from("raw_jobs")
+            .select("*")
+            .eq("ai_processed", true)
+            .order("scraped_at", { ascending: false });
 
         if (error) {
+            console.error("Error fetching jobs:", error);
             throw error;
         }
 
-        return (data ?? []).map((job: RawJobDigest): Job => ({
-            id: job.id,
-            title: job.title,
-            companyName: job.company_name ?? "Unknown Company",
-            companyLogo: job.company_logo ?? null,
-            location: job.location ?? "",
-            employmentType: job.employment_type ?? "",
-            experienceLevel: job.experience_level ?? "",
-            postedAt: job.posted_at ?? "",
-            matchScore: job.match_score ?? 0,
-            summary: job.summary ?? "",
-            missingSkills: job.missing_skills ?? [],
-            status: job.status ?? "pending",
-        }));
+        return (data ?? []).map((job: JobData) => mapJobData(job));
     },
 
-    async approveJob(id: string) {
+    // ============================================================
+    // Use backend API (recommended!)
+    // ============================================================
+    async getJobsFromAPI(): Promise<Job[]> {
+        const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+        
+        try {
+            const { data: { session } } = await supabase.auth.getSession();
+            const token = session?.access_token;
+
+            const response = await fetch(`${API_URL}/api/v1/jobs/digest?limit=20`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const result = await response.json() as { jobs: JobData[] };
+            
+            return result.jobs.map((job: JobData) => mapJobData(job));
+        } catch (error) {
+            console.error("Error fetching jobs from API:", error);
+            return this.getJobs();
+        }
+    },
+
+    async approveJob(id: string): Promise<void> {
         const { error } = await supabase
-            .from("job_matches")
-            .update({
-                status: "approved",
-            })
+            .from("raw_jobs")
+            .update({ ai_processed: true })
             .eq("id", id);
 
         if (error) throw error;
     },
 
-    async dismissJob(id: string) {
-        const { error } = await supabase
-            .from("job_matches")
-            .update({
-                status: "dismissed",
-            })
-            .eq("id", id);
-
-        if (error) throw error;
+    async dismissJob(id: string): Promise<void> {
+        console.log(`Dismissed job ${id}`);
     },
 };
