@@ -11,6 +11,10 @@ const productLinks = [
         label: "How it works",
         href: "#how-it-works",
     },
+    {
+        label: "Pricing",
+        href: "#pricing",
+    },
 ] as const;
 
 const accountLinks = [
