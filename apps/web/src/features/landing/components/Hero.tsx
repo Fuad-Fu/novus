@@ -42,7 +42,8 @@ export function Hero() {
                         </h1>
 
                         <p className="mt-6 max-w-xl text-lg leading-8 text-muted-foreground sm:text-xl">
-                            Novus discovers roles that actually fit your profile, upload your resume, set your preferences, and let Novus do the heavy 
+                            Novus discovers roles that actually fit your profile.
+                            upload your resume, set your preferences, and let Novus do the heavy
                             lifting. Get an AI-powered job search, receive daily job matches, and track every opportunity in one focused workspace.
                         </p>
 
@@ -192,7 +193,7 @@ export function Hero() {
                             </div>
                         </div>
 
-                        
+
                     </div>
                 </div>
             </Container>

@@ -72,9 +72,8 @@ export function ResumeStep({
                 </h1>
 
                 <p className="text-muted-foreground">
-                    Optional. Upload your master
-                    resume and Novus will tailor it
-                    for every application.
+                    Upload your resume and Novus will use it
+                    for job matching.
                 </p>
             </div>
 
@@ -132,7 +131,7 @@ export function ResumeStep({
                         onChange={(e) =>
                             handleFile(
                                 e.target.files?.[0] ??
-                                    null
+                                null
                             )
                         }
                     />
@@ -170,7 +169,7 @@ export function ResumeStep({
             )}
 
             <p className="text-sm text-muted-foreground">
-                You can always upload or replace
+                You can always replace
                 your resume later from Settings.
             </p>
         </div>
