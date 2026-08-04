@@ -28,6 +28,13 @@ export function Navbar() {
                     >
                         How It Works
                     </Link>
+
+                    <Link
+                        to="#pricing"
+                        className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                        Pricing
+                    </Link>
                 </nav>
 
                 <div className="hidden items-center gap-3 md:flex">
