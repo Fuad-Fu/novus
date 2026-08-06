@@ -119,7 +119,7 @@ export function PreferencesStep({
 
       <div className="space-y-3">
         <Label>
-          Job titles
+        Target Roles
         </Label>
 
         <div

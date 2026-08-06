@@ -1,12 +1,10 @@
 import { create } from "zustand";
-
 import { jobDigestService } from "../services/jobDigest.service";
 import type { Job, JobDigestFilters, JobSort } from "../types";
 
 interface JobDigestState {
     jobs: Job[];
     loading: boolean;
-
     filters: JobDigestFilters;
 
     fetchJobs: () => Promise<void>;
@@ -15,7 +13,7 @@ interface JobDigestState {
     setSearch: (search: string) => void;
     setSort: (sort: JobSort) => void;
 
-    approveJob: (id: string) => Promise<void>;
+    applyJob: (job: Job) => Promise<void>;
     dismissJob: (id: string) => Promise<void>;
 }
 
@@ -30,20 +28,12 @@ export const useJobDigestStore = create<JobDigestState>((set, get) => ({
 
     fetchJobs: async () => {
         set({ loading: true });
-
         try {
             const jobs = await jobDigestService.getJobs();
-
-            set({
-                jobs,
-                loading: false,
-            });
+            set({ jobs, loading: false });
         } catch (error) {
-            console.error("Failed to fetch jobs:", error);
-
-            set({
-                loading: false,
-            });
+            console.error("Failed to fetch job digest:", error);
+            set({ loading: false });
         }
     },
 
@@ -53,33 +43,61 @@ export const useJobDigestStore = create<JobDigestState>((set, get) => ({
 
     setSearch: (search) =>
         set((state) => ({
-            filters: {
-                ...state.filters,
-                search,
-            },
+            filters: { ...state.filters, search },
         })),
 
     setSort: (sort) =>
         set((state) => ({
-            filters: {
-                ...state.filters,
-                sort,
-            },
+            filters: { ...state.filters, sort },
         })),
 
-    approveJob: async (id) => {
-        await jobDigestService.approveJob(id);
+    applyJob: async (job) => {
 
-        set((state) => ({
-            jobs: state.jobs.filter((job) => job.id !== id),
-        }));
+        if (job.status == "pending") {
+            if (job.jobLink && job.jobLink !== "#") {
+                window.open(job.jobLink, "_blank", "noopener,noreferrer");
+            }
+
+            set((state) => ({
+                jobs: state.jobs.map((j) =>
+                    j.id === job.id ? { ...j, status: "reviewed" } : j
+                ),
+            }));
+            
+
+            try {
+                await jobDigestService.reviewJob(job.id);
+            } catch (error) {
+                console.error("Failed to mark job as reviewed:", error);
+                await get().fetchJobs();
+            }
+
+        } else {
+            set((state) => ({
+                jobs: state.jobs.filter((j) => j.id !== job.id),
+            }));
+
+            try {
+                await jobDigestService.applyJob(job.id);
+                
+            } catch (error) {
+                console.error("Failed to mark job as applied:", error);
+                await get().fetchJobs();
+            }
+        }
+
     },
 
     dismissJob: async (id) => {
-        await jobDigestService.dismissJob(id);
-
         set((state) => ({
             jobs: state.jobs.filter((job) => job.id !== id),
         }));
+
+        try {
+            await jobDigestService.dismissJob(id);
+        } catch (error) {
+            console.error("Failed to dismiss job:", error);
+            await get().fetchJobs();
+        }
     },
 }));

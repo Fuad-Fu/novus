@@ -26,7 +26,7 @@ const STEPS = [
     {
         id: "resume",
         label: "Resume",
-        description: "Upload (optional)",
+        description: "Upload",
     },
     {
         id: "review",
@@ -58,6 +58,11 @@ export function OnboardingWizard() {
         if (currentStep === 1 && !validatePreferences()) {
             return;
         }
+
+        if (currentStep === 2 && !resumeFile) {
+            return;
+        }
+
 
         await nextStep();
     }

@@ -1,78 +1,71 @@
-import { CheckCircle, Pencil, Plus } from "lucide-react";
-import { toast } from "sonner";
+import { CheckCircle2, AlertTriangle, PlusCircle, FileUp } from "lucide-react";
 import {
     ReviewHeader,
     ReviewScore,
     ReviewSection,
-    ReviewChecklist,
     ReviewLoading,
 } from "../components";
 import { useResumeReview } from "../hooks/useResumeReview";
 
 export default function ResumeReviewPage() {
-    const { data, loading,isRerunning, reRunReview } = useResumeReview();
-
-    const handleRerun = async () => {
-        try {
-            await reRunReview();
-            toast.success("Review updated");
-        } catch {
-            toast.error("Failed to re-run review");
-        }
-    };
+    const { data, loading, error } = useResumeReview();
 
     if (loading) {
         return (
-            <div className="max-w-[820px] mx-auto px-4 sm:px-6 py-7 sm:py-8 pb-16">
+            <main className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
                 <ReviewLoading />
-            </div>
+            </main>
         );
     }
 
-    if (!data) {
+    if (error || !data) {
         return (
-            <div className="max-w-[820px] mx-auto px-4 sm:px-6 py-7 sm:py-8 pb-16">
-                <div className="text-center py-16">
-                    <p className="text-muted-foreground">No resume review data available.</p>
+            <main className="max-w-3xl mx-auto px-4 sm:px-6 py-16 text-center">
+                <div className="p-8 rounded-2xl bg-card border border-border shadow-xs flex flex-col items-center justify-center space-y-4">
+                    <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
+                        <FileUp className="w-6 h-6" />
+                    </div>
+                    <div className="space-y-1">
+                        <h2 className="text-lg font-bold text-foreground">No Resume Review Found</h2>
+                        <p className="text-sm text-muted-foreground max-w-md">
+                            Upload a resume in your profile settings to trigger an automated ATS audit.
+                        </p>
+                    </div>
                 </div>
-            </div>
+            </main>
         );
     }
 
     return (
-        <div className="max-w-[820px] mx-auto px-4 sm:px-6 py-7 sm:py-8 pb-16">
+        <main className="max-w-3xl mx-auto px-4 sm:px-6 py-4 space-y-8">
             <ReviewHeader
-                onRerun={handleRerun}
-                isRerunning={isRerunning}
+                reviewedAt={data.reviewedAt}
             />
 
-            <ReviewScore score={data.score} className="mb-3.5" />
+            <ReviewScore score={data.score} />
 
-            <ReviewSection
-                title="Strengths"
-                description="What's already working well."
-                findings={data.strengths}
-                className="mb-3.5"
-                icon={<CheckCircle className="w-4 h-4 text-primary" />}
-            />
+            <div className="space-y-8 pt-2">
+                <ReviewSection
+                    title="Strengths"
+                    description="Strong resume points and key metrics working effectively."
+                    findings={data.strengths}
+                    icon={<CheckCircle2 className="w-5 h-5 text-emerald-500" />}
+                />
 
-            <ReviewSection
-                title="Improve"
-                description="Things already on your resume that could be stronger."
-                findings={data.improvements}
-                className="mb-3.5"
-                icon={<Pencil className="w-4 h-4 text-[#b8863b]" />}
-            />
+                <ReviewSection
+                    title="Areas to Improve"
+                    description="Existing points that need stronger action verbs or metric values."
+                    findings={data.improvements}
+                    icon={<AlertTriangle className="w-5 h-5 text-amber-500" />}
+                />
 
-            <ReviewSection
-                title="Add"
-                description="Things that would genuinely help but aren't there yet."
-                findings={data.additions}
-                className="mb-3.5"
-                icon={<Plus className="w-4 h-4 text-[#2f6f9e]" />}
-            />
-
-            <ReviewChecklist items={data.atsFlags} />
-        </div>
+                <ReviewSection
+                    title="Recommended Additions"
+                    description="Missing key sections or items that improve recruiter conversion."
+                    findings={data.additions}
+                    icon={<PlusCircle className="w-5 h-5 text-indigo-500" />}
+                />
+            </div>
+        </main>
     );
 }

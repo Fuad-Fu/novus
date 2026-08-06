@@ -73,8 +73,8 @@ export function SidebarFooter() {
                                 {profile?.full_name ?? "User"}
                             </p>
 
-                            <p className="truncate text-xs text-muted-foreground">
-                                {profile?.email}
+                            <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                                {profile?.is_pro_user ? "Pro plan": "Free plan"}
                             </p>
 
                         </div>

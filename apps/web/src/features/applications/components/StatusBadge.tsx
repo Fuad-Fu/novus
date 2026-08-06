@@ -1,37 +1,24 @@
-// features/applications/components/StatusBadge.tsx
-
 import { cn } from "@/lib/utils";
 import type { ApplicationStatus } from "../types/application";
 
-const STATUS_LABELS: Record<ApplicationStatus, string> = {
-    applied: "Applied",
-    interviewing: "Interviewing",
-    offer: "Offer",
-    rejected: "Rejected",
-};
+export function StatusBadge({ status }: { status: ApplicationStatus }) {
+    const styles: Record<ApplicationStatus, string> = {
+        applied: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20",
+        interviewing: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+        offer: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+        rejected: "bg-muted text-muted-foreground border-border",
+    };
 
-const STATUS_CLASSES: Record<ApplicationStatus, string> = {
-    applied: "bg-primary text-primary-foreground",
-    interviewing: "bg-[#b8863b] text-white",
-    offer: "bg-[#2f6f9e] text-white",
-    rejected: "bg-muted text-muted-foreground",
-};
+    const labels: Record<ApplicationStatus, string> = {
+        applied: "Applied",
+        interviewing: "Interviewing",
+        offer: "Offer",
+        rejected: "Rejected",
+    };
 
-interface StatusBadgeProps {
-    status: ApplicationStatus;
-    className?: string;
-}
-
-export function StatusBadge({ status, className }: StatusBadgeProps) {
     return (
-        <span
-            className={cn(
-                "inline-flex items-center rounded-full px-3 py-0.5 text-xs font-semibold",
-                STATUS_CLASSES[status],
-                className
-            )}
-        >
-            {STATUS_LABELS[status]}
+        <span className={cn("inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold", styles[status])}>
+            {labels[status]}
         </span>
     );
 }

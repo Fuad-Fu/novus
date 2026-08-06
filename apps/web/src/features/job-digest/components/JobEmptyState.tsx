@@ -1,19 +1,14 @@
-import { SearchX } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 
 export function JobEmptyState() {
     return (
-        <div className="rounded-xl border bg-card px-8 py-16 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-muted">
-                <SearchX className="h-6 w-6 text-muted-foreground" />
+        <div className="flex flex-col items-center justify-center rounded-xl border border-border bg-card p-12 text-center text-card-foreground">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                <CheckCircle2 className="h-5 w-5" />
             </div>
-
-            <h2 className="mt-5 text-lg font-semibold">
-                No matching jobs
-            </h2>
-
-            <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-                We couldn't find any opportunities matching your current search.
-                Try another keyword or check back later for new AI-curated matches.
+            <h3 className="mt-3 text-sm font-semibold text-foreground">You're all caught up</h3>
+            <p className="mt-1 max-w-xs text-xs text-muted-foreground">
+                our AI engine is searching best job match for you, come back later.
             </p>
         </div>
     );

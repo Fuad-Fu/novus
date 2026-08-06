@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, Loader2 } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import {
     Dialog,
     DialogContent,
@@ -9,6 +11,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 
 interface DangerZoneProps {
     onDeleteAccount: () => Promise<void>;
@@ -18,76 +21,103 @@ interface DangerZoneProps {
 export function DangerZone({ onDeleteAccount, isDeleting }: DangerZoneProps) {
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [confirmText, setConfirmText] = useState("");
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
     const handleDelete = async () => {
         if (confirmText !== "delete my account") return;
-        await onDeleteAccount();
-        setIsDialogOpen(false);
-        setConfirmText("");
+        setErrorMessage(null);
+
+        try {
+            await onDeleteAccount();
+            setIsDialogOpen(false);
+            setConfirmText("");
+        } catch (err) {
+            setErrorMessage(
+                err instanceof Error ? err.message : "Failed to delete account."
+            );
+        }
     };
 
     return (
         <>
-            <div className="rounded-xl border border-destructive/50 bg-destructive/5 p-4 transition-colors">
-                <span className="text-sm font-semibold text-destructive block mb-2.5">
-                    Danger zone
+            <Card className="border border-destructive/30 bg-destructive/5 p-5 shadow-xs sm:p-6">
+                <span className="text-xs font-semibold uppercase tracking-wider text-destructive block mb-1">
+                    Danger Zone
                 </span>
-                <p className="text-sm text-muted-foreground leading-relaxed mb-3.5">
-                    Permanently delete your account, resume, preferences, and application history.
+                <p className="text-xs text-muted-foreground leading-relaxed mb-4">
+                    Permanently delete your account, saved resume, matching history, and preferences.
                 </p>
 
                 <Button
                     variant="destructive"
-                    className="w-full"
+                    size="sm"
+                    className="h-9 w-full font-medium"
                     onClick={() => setIsDialogOpen(true)}
                 >
                     Delete account
                 </Button>
-            </div>
+            </Card>
 
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                <DialogContent className="sm:max-w-md">
+                <DialogContent className="sm:max-w-md border border-border bg-card">
                     <DialogHeader>
-                        <DialogTitle className="flex items-center gap-2 text-destructive">
-                            <AlertTriangle className="h-5 w-5" />
-                            Delete account
+                        <DialogTitle className="flex items-center gap-2 text-destructive text-base">
+                            <AlertTriangle className="h-4 w-4" />
+                            Delete Account
                         </DialogTitle>
-                        <DialogDescription>
-                            This action cannot be undone. This will permanently delete your
-                            account, resume, preferences, and all application history.
+                        <DialogDescription className="text-xs text-muted-foreground">
+                            This action cannot be undone. This will permanently remove your account, parsed resume data, preferences, and all history.
                         </DialogDescription>
                     </DialogHeader>
 
-                    <div className="space-y-4">
-                        <p className="text-sm font-medium">
-                            Type <span className="font-bold">delete my account</span> to confirm:
+                    <div className="space-y-3 py-2">
+                        <p className="text-xs text-foreground font-medium">
+                            Type <span className="font-bold select-all">delete my account</span> to confirm:
                         </p>
-                        <input
+                        <Input
                             type="text"
                             value={confirmText}
                             onChange={(e) => setConfirmText(e.target.value)}
                             placeholder="delete my account"
-                            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:border-destructive focus:outline-none focus:ring-2 focus:ring-destructive/20"
+                            className="h-9 text-sm"
                             autoFocus
                         />
+
+                        {errorMessage && (
+                            <p className="text-xs text-destructive font-medium">
+                                {errorMessage}
+                            </p>
+                        )}
                     </div>
 
-                    <DialogFooter className="gap-2">
+                    <DialogFooter className="gap-2 sm:gap-0">
                         <Button
                             variant="ghost"
+                            size="sm"
+                            className="h-8 text-xs"
                             onClick={() => {
                                 setIsDialogOpen(false);
                                 setConfirmText("");
+                                setErrorMessage(null);
                             }}
                         >
                             Cancel
                         </Button>
                         <Button
                             variant="destructive"
+                            size="sm"
+                            className="h-8 text-xs font-medium"
                             onClick={handleDelete}
                             disabled={confirmText !== "delete my account" || isDeleting}
                         >
-                            {isDeleting ? "Deleting..." : "Delete account"}
+                            {isDeleting ? (
+                                <>
+                                    <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                                    Deleting...
+                                </>
+                            ) : (
+                                "Confirm Deletion"
+                            )}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

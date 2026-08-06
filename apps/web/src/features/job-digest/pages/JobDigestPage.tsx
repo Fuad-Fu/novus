@@ -1,7 +1,6 @@
 import {
     JobEmptyState,
     JobFilters,
-    JobReviewDialog,
     JobSearch,
     JobSkeleton,
     MatchCard,
@@ -17,11 +16,8 @@ export default function JobDigestPage() {
 
         setSearch,
         setSort,
-
-        selectedJob,
-        setSelectedJob,
-
-        approveJob,
+        
+        applyJob,
         dismissJob,
     } = useJobDigest();
 
@@ -65,25 +61,14 @@ export default function JobDigestPage() {
                             <MatchCard
                                 key={job.id}
                                 job={job}
-                                onReview={setSelectedJob}
                                 onDismiss={(job) => dismissJob(job.id)}
-                                onApprove={(job) => approveJob(job.id)}
+                                onApply={(job) => applyJob(job)}
                             />
                         ))}
                 </section>
             </div>
 
-            <JobReviewDialog
-                open={!!selectedJob}
-                job={selectedJob}
-                onOpenChange={(open) => {
-                    if (!open) setSelectedJob(null);
-                }}
-                onApprove={(job) => {
-                    approveJob(job.id);
-                    setSelectedJob(null);
-                }}
-            />
+        
         </>
     );
 }

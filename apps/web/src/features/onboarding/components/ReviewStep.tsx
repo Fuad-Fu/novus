@@ -2,9 +2,8 @@ import {
     Briefcase,
     CheckCircle2,
     FileText,
-    Mail,
     Pencil,
-    Sparkles,
+
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -151,27 +150,6 @@ export function ReviewStep({
                 </div>
             </Card>
 
-            {/* Gmail */}
-
-            <Card className="rounded-2xl border-dashed p-6">
-                <div className="flex gap-4">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-                        <Mail className="h-6 w-6 text-primary" />
-                    </div>
-
-                    <div>
-                        <h3 className="font-semibold">
-                            Gmail Connection
-                        </h3>
-
-                        <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                            Gmail will be connected later before your first
-                            automated application. Nothing is sent without your
-                            approval.
-                        </p>
-                    </div>
-                </div>
-            </Card>
 
             {/* Tip */}
 
@@ -188,22 +166,12 @@ export function ReviewStep({
 
                         <p className="mt-1 text-sm leading-6 text-muted-foreground">
                             Once onboarding is complete, Novus will begin
-                            matching jobs to your profile, generate optimized
-                            resumes, and prepare personalized applications.
+                            matching jobs to your profile.
                         </p>
                     </div>
                 </div>
             </Card>
-
-            {/* Feature teaser */}
-
-            <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-                <Sparkles className="h-4 w-4 text-primary" />
-
-                <span>
-                    AI-powered job matching begins immediately after onboarding.
-                </span>
-            </div>
+    
         </div>
     );
 }

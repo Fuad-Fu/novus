@@ -1,1 +1,2 @@
-export * from "./useJobDigest"
+export * from "./useJobDigest";
+export * from "./useApplyJob";

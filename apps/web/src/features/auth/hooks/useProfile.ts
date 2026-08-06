@@ -14,7 +14,9 @@ type UpdateProfileInput = Partial<
         | "job_titles"
         | "experience_level"
         | "employment_types"
+        | "resume_parsed"
         | "resume_url"
+        | "is_pro_user"
     >
 >;
 

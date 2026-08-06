@@ -5,38 +5,20 @@ interface ResumeReviewStore {
     data: ResumeReviewData | null;
     loading: boolean;
     error: string | null;
-    isRerunning: boolean;
 
-    setData: (data: ResumeReviewData) => void;
+    setData: (data: ResumeReviewData | null) => void;
     setLoading: (loading: boolean) => void;
     setError: (error: string | null) => void;
-    setRerunning: (isRerunning: boolean) => void;
     clear: () => void;
 }
 
 export const useResumeReviewStore = create<ResumeReviewStore>((set) => ({
     data: null,
-    loading: false,
+    loading: true,
     error: null,
-    isRerunning: false,
 
-    setData: (data) =>
-        set({
-            data,
-            error: null,
-        }),
-
+    setData: (data) => set({ data, error: null }),
     setLoading: (loading) => set({ loading }),
-
     setError: (error) => set({ error }),
-
-    setRerunning: (isRerunning) => set({ isRerunning }),
-
-    clear: () =>
-        set({
-            data: null,
-            loading: false,
-            error: null,
-            isRerunning: false,
-        }),
+    clear: () => set({ data: null, loading: false, error: null }),
 }));
