@@ -13,6 +13,7 @@ export interface Profile {
 
     resume_url?: string | null;
     resume_parsed?: boolean;
+    is_pro_user?: boolean;
 
     created_at: string;
     updated_at: string;

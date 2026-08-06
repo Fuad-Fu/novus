@@ -1,38 +1,37 @@
-import { Check, Pencil, Plus } from "lucide-react";
+import { CheckCircle2, AlertTriangle, PlusCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ReviewFinding as ReviewFindingType } from "../types/resumeReview";
 
 interface ReviewFindingProps {
     finding: ReviewFindingType;
-    className?: string;
 }
 
-const ICON_MAP = {
-    strength: { icon: Check, color: "bg-primary/10 text-primary" },
-    improve: { icon: Pencil, color: "bg-[#b8863b]/10 text-[#b8863b]" },
-    add: { icon: Plus, color: "bg-[#2f6f9e]/10 text-[#2f6f9e]" },
+const CATEGORY_STYLES = {
+    strength: {
+        icon: CheckCircle2,
+    },
+    improve: {
+        icon: AlertTriangle,
+    },
+    add: {
+        icon: PlusCircle,
+    },
 };
 
-export function ReviewFinding({ finding, className }: ReviewFindingProps) {
-    const Icon = ICON_MAP[finding.category].icon;
-    const iconColor = ICON_MAP[finding.category].color;
+export function ReviewFinding({ finding }: ReviewFindingProps) {
+    const { icon: Icon } = CATEGORY_STYLES[finding.category];
 
     return (
-        <div className={cn("flex items-start gap-3 py-3.5 border-b border-border last:border-b-0", className)}>
-            <div className={cn("w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5", iconColor)}>
-                <Icon className="w-3.5 h-3.5" />
+        <div className="p-4 sm:p-5 rounded-xl bg-card border border-border/80 hover:border-border transition-all flex items-start gap-4">
+            <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5")}>
+                <Icon className="w-5 h-5"/>
             </div>
 
-            <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[13.5px] font-bold">{finding.title}</span>
-                    {finding.tags.map((tag) => (
-                        <span key={tag} className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-muted-foreground">
-                            {tag}
-                        </span>
-                    ))}
+            <div className="flex-1 min-w-0 space-y-1">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <h4 className="text-md font-semibold text-foreground">{finding.title}</h4>
                 </div>
-                <p className="text-[13px] text-muted-foreground mt-0.5 leading-relaxed">
+                <p className="text-sm text-muted-foreground leading-relaxed">
                     {finding.description}
                 </p>
             </div>

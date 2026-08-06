@@ -1,4 +1,3 @@
-import { cn } from "@/lib/utils";
 import type { ReviewFinding as ReviewFindingType } from "../types/resumeReview";
 import { ReviewFinding } from "./ReviewFinding";
 
@@ -6,22 +5,37 @@ interface ReviewSectionProps {
     title: string;
     description: string;
     findings: ReviewFindingType[];
-    className?: string;
     icon?: React.ReactNode;
 }
 
-export function ReviewSection({ title, description, findings, className, icon }: ReviewSectionProps) {
+export function ReviewSection({
+    title,
+    description,
+    findings,
+    icon,
+}: ReviewSectionProps) {
     return (
-        <div className={cn("bg-card border border-border rounded-xl p-[18px]", className)}>
-            <div className="flex items-center gap-2 mb-0.5">
-                {icon && <span className="text-[14.5px]">{icon}</span>}
-                <span className="text-[14.5px] font-bold">{title}</span>
+        <section className="space-y-3.5">
+            <div className="flex items-center justify-between gap-2 px-1">
+                <div className="flex items-center gap-2.5">
+                    {icon}
+                    <h3 className="text-base font-bold text-foreground">{title}</h3>
+                </div>
             </div>
-            <p className="text-[13px] text-muted-foreground mb-1">{description}</p>
+            
+            <p className="text-xs text-muted-foreground px-1">{description}</p>
 
-            {findings.map((finding) => (
-                <ReviewFinding key={finding.id} finding={finding} />
-            ))}
-        </div>
+            <div className="space-y-2.5">
+                {findings.length === 0 ? (
+                    <div className="p-6 text-center text-xs text-muted-foreground border border-dashed rounded-xl">
+                        No observations reported for this category.
+                    </div>
+                ) : (
+                    findings.map((finding) => (
+                        <ReviewFinding key={finding.id} finding={finding} />
+                    ))
+                )}
+            </div>
+        </section>
     );
 }

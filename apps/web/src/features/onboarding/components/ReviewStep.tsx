@@ -166,8 +166,7 @@ export function ReviewStep({
 
                         <p className="mt-1 text-sm leading-6 text-muted-foreground">
                             Once onboarding is complete, Novus will begin
-                            matching jobs to your profile, generate optimized
-                            resumes, and prepare personalized applications.
+                            matching jobs to your profile.
                         </p>
                     </div>
                 </div>

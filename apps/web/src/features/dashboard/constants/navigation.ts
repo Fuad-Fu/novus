@@ -26,7 +26,7 @@ export const navigation: NavigationItem[] = [
         icon: Mail,
     },
     {
-        title: "Resume Review",
+        title: "Resume Audit",
         href: "/dashboard/resume-review",
         icon: Sparkles,
     },

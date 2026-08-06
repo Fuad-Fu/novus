@@ -3,8 +3,7 @@ import { resumeReviewService } from "../services/resumeReview.service";
 import { useResumeReviewStore } from "../stores/resumeReview.store";
 
 export function useResumeReview() {
-    const { data, loading, error, isRerunning, setData, setLoading, setError, setRerunning } =
-        useResumeReviewStore();
+    const { data, loading, error, setData, setLoading, setError } = useResumeReviewStore();
 
     const fetchReview = useCallback(async () => {
         setLoading(true);
@@ -19,21 +18,6 @@ export function useResumeReview() {
         }
     }, [setData, setLoading, setError]);
 
-    const reRunReview = useCallback(async () => {
-        setRerunning(true);
-        setError(null);
-        try {
-            const result = await resumeReviewService.reRunReview();
-            setData(result);
-            return result;
-        } catch (err) {
-            setError(err instanceof Error ? err.message : "Failed to re-run review");
-            throw err;
-        } finally {
-            setRerunning(false);
-        }
-    }, [setData, setRerunning, setError]);
-
     useEffect(() => {
         void fetchReview();
     }, [fetchReview]);
@@ -42,8 +26,6 @@ export function useResumeReview() {
         data,
         loading,
         error,
-        isRerunning,
-        fetchReview,
-        reRunReview,
+        refetch: fetchReview,
     };
 }

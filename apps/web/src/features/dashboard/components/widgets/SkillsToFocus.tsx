@@ -1,102 +1,56 @@
 import { Brain, TrendingUp } from "lucide-react";
-
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-
-interface Skill {
-    name: string;
-    demand: number;
-    jobs: number;
-}
-
-const skills: Skill[] = [
-    {
-        name: "Docker",
-        demand: 92,
-        jobs: 126,
-    },
-    {
-        name: "AWS",
-        demand: 84,
-        jobs: 94,
-    },
-    {
-        name: "Kubernetes",
-        demand: 73,
-        jobs: 71,
-    },
-    {
-        name: "GraphQL",
-        demand: 61,
-        jobs: 43,
-    },
-];
+import { useSkillsToFocus } from "../../hooks";
 
 export function SkillsToFocus() {
+    const { skills, isLoading } = useSkillsToFocus(4);
+
     return (
-        <Card className="h-full">
-            <CardHeader>
+        <Card>
+            <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-lg">
                     <Brain className="h-5 w-5 text-primary" />
                     Skills to Focus On
                 </CardTitle>
-
                 <p className="text-sm text-muted-foreground">
                     Improve these skills to unlock more matching jobs.
                 </p>
             </CardHeader>
 
-            <CardContent className="space-y-5">
-                {skills.map((skill) => (
-                    <div
-                        key={skill.name}
-                        className="space-y-2 rounded-lg border p-3"
-                    >
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="font-medium">
-                                    {skill.name}
-                                </p>
+            <CardContent className="space-y-4">
+                {isLoading ? (
+                    <div className="space-y-3">
+                        {[1, 2, 3].map((i) => (
+                            <div key={i} className="h-16 animate-pulse rounded-lg bg-muted/50" />
+                        ))}
+                    </div>
+                ) : skills.length === 0 ? (
+                    <div className="flex h-32 items-center justify-center rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
+                        No skill gaps identified in your current matches.
+                    </div>
+                ) : (
+                    skills.map((skill) => (
+                        <div key={skill.name} className="space-y-2 rounded-lg border p-3">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="font-medium text-sm text-foreground">{skill.name}</p>
+                                    <p className="text-xs text-muted-foreground">
+                                        Missing in {skill.jobs} {skill.jobs === 1 ? "match" : "matches"}
+                                    </p>
+                                </div>
 
-                                <p className="text-xs text-muted-foreground">
-                                    {skill.jobs} matching jobs
-                                </p>
+                                <Badge variant="secondary" className="gap-1 text-[11px] rounded-full">
+                                    <TrendingUp className="h-3 w-3" />
+                                    {skill.demand}% Impact
+                                </Badge>
                             </div>
 
-                            <Badge
-                                variant="secondary"
-                                className="gap-1 rounded-full"
-                            >
-                                <TrendingUp className="h-3 w-3" />
-                                High Demand
-                            </Badge>
+                            <Progress value={skill.demand} className="h-1.5" />
                         </div>
-
-                        <Progress value={skill.demand} />
-
-                        <div className="flex justify-between text-xs text-muted-foreground">
-                            <span>Market Demand</span>
-                            <span>{skill.demand}%</span>
-                        </div>
-                    </div>
-                ))}
-
-                <div className="rounded-lg bg-primary/5 p-4 text-sm">
-                    <span className="font-medium">
-                        💡 AI Insight
-                    </span>
-
-                    <p className="mt-2 text-muted-foreground">
-                        Learning <strong>Docker</strong> and{" "}
-                        <strong>AWS</strong> could increase your
-                        compatible job opportunities by approximately{" "}
-                        <span className="font-semibold text-foreground">
-                            28%
-                        </span>
-                        .
-                    </p>
-                </div>
+                    ))
+                )}
             </CardContent>
         </Card>
     );

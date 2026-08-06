@@ -1,5 +1,5 @@
 // features/dashboard/hooks/useResumeParse.ts
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 
 import { useProfile } from "@/features/auth/hooks/useProfile";
@@ -9,7 +9,6 @@ export type ParseStatus = "processing" | "completed" | "failed";
 
 export function useResumeParse() {
     const { profile, loading: profileLoading, updateProfile } = useProfile();
-    const hasTriggered = useRef(false);
 
     const mutation = useMutation({
         mutationFn: async () => {
@@ -23,26 +22,37 @@ export function useResumeParse() {
         },
         onSuccess: () => {
             updateProfile({ resume_parsed: true });
-
         },
     });
 
-    // Auto-trigger once when profile loads
+    const isParsed = profile?.resume_parsed;
+    const resumeUrl = profile?.resume_url;
+
+    // Trigger parsing when profile is unparsed and mutation is ready
     useEffect(() => {
-        if (hasTriggered.current) return;
-        if (profileLoading || !profile || profile.resume_parsed || !profile.resume_url) return;
-        if (mutation.isPending) return;
+        if (profileLoading || !profile) return;
 
-        hasTriggered.current = true;
-        mutation.mutate();
+        // If parsed, reset mutation state so it is clean for any future resume updates
+        if (isParsed) {
+            if (mutation.isSuccess) {
+                mutation.reset();
+            }
+            return;
+        }
 
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [profile, profileLoading]);
+        // If unparsed and has a valid resume URL:
+        if (resumeUrl) {
+            if (mutation.isIdle) {
+                mutation.mutate();
+            } else if (mutation.isSuccess) {
+                // If mutation was success from a previous run, reset to trigger a new parse
+                mutation.reset();
+            }
+        }
+    }, [profile, profileLoading, isParsed, resumeUrl, mutation]);
 
     const retry = () => {
         mutation.reset();
-        hasTriggered.current = false;
-        mutation.mutate();
     };
 
     if (profileLoading || !profile) {

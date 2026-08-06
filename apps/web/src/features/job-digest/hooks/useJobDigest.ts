@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-
 import { useJobDigestStore } from "../stores/jobDigest.store";
 import type { Job } from "../types";
 
@@ -11,7 +10,7 @@ export function useJobDigest() {
         fetchJobs,
         setSearch,
         setSort,
-        approveJob,
+        applyJob,
         dismissJob,
     } = useJobDigestStore();
 
@@ -24,13 +23,13 @@ export function useJobDigest() {
     const filteredJobs = useMemo(() => {
         let data = [...jobs];
 
-        if (filters.search) {
+        if (filters.search.trim()) {
             const query = filters.search.toLowerCase();
-
             data = data.filter(
                 (job) =>
                     job.title.toLowerCase().includes(query) ||
-                    job.companyName.toLowerCase().includes(query)
+                    job.companyName.toLowerCase().includes(query) ||
+                    job.location.toLowerCase().includes(query)
             );
         }
 
@@ -40,7 +39,10 @@ export function useJobDigest() {
                 break;
 
             case "recent":
-                // TODO: Replace with actual date sorting once postedAt becomes a Date/timestamp.
+                data.sort(
+                    (a, b) =>
+                        new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime()
+                );
                 break;
         }
 
@@ -50,18 +52,13 @@ export function useJobDigest() {
     return {
         jobs: filteredJobs,
         loading,
-
         filters,
-
         setSearch,
         setSort,
-
         selectedJob,
         setSelectedJob,
-
-        approveJob,
+        applyJob,
         dismissJob,
-
         refresh: fetchJobs,
     };
 }

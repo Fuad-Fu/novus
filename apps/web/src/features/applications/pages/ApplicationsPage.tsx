@@ -1,23 +1,21 @@
-// features/applications/pages/ApplicationsPage.tsx
-
 import { useState } from "react";
 import { toast } from "sonner";
-import {
-    ApplicationRow,
-    ApplicationStats,
-    ApplicationFilters,
-    ApplicationModal,
-    ApplicationEmptyState,
-} from "../components";
 import { useApplications } from "../hooks/useApplications";
-import type { ApplicationStatus } from "../types/application";
+import { ApplicationStatsGrid } from "../components/ApplicationStatsGrid";
+import { ApplicationFilters } from "../components/ApplicationFilters";
+import { ApplicationRow } from "../components/ApplicationRow";
+import { ApplicationModal } from "../components/ApplicationModal";
+import { ApplicationEmptyState } from "../components/ApplicationEmptyState";
+import type { Application } from "../types/application";
 
 export default function ApplicationsPage() {
     const {
         applications,
         loading,
         stats,
-        filters,
+        search,
+        statusFilter,
+        sort,
         setSearch,
         setStatusFilter,
         setSort,
@@ -26,19 +24,12 @@ export default function ApplicationsPage() {
         deleteApplication,
     } = useApplications();
 
-    const [selectedId, setSelectedId] = useState<string | null>(null);
-    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedApp, setSelectedApp] = useState<Application | null>(null);
 
-    const selectedApplication = applications.find((a) => a.id === selectedId) || null;
-
-    const handleView = (id: string) => {
-        setSelectedId(id);
-        setIsModalOpen(true);
-    };
-
-    const handleMove = async (id: string, status: ApplicationStatus) => {
-        await updateStatus(id, status);
-        toast.success(`Moved application to ${status.charAt(0).toUpperCase() + status.slice(1)}`);
+    const handleUpdateNotes = async (id: string, notes: string) => {
+        await updateNotes(id, notes);
+        setSelectedApp(null);
+        toast.success("Notes updated");
     };
 
     const handleDelete = async (id: string) => {
@@ -46,30 +37,18 @@ export default function ApplicationsPage() {
         toast.success("Application deleted");
     };
 
-    const handleModalSave = async (status: ApplicationStatus, notes: string) => {
-        if (selectedId) {
-            await updateNotes(selectedId, notes);
-            if (selectedApplication?.status !== status) {
-                await updateStatus(selectedId, status);
-            }
-            toast.success("Application updated");
-            setIsModalOpen(false);
-        }
-    };
-
     if (loading) {
         return (
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+            <div className="max-w-6xl mx-auto p-4 sm:p-6 space-y-4">
                 <div className="h-8 w-48 animate-pulse rounded bg-muted" />
-                <div className="h-4 w-64 animate-pulse rounded bg-muted mt-1" />
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
-                    {[...Array(4)].map((_, i) => (
-                        <div key={i} className="h-24 animate-pulse rounded-xl bg-muted" />
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {[1, 2, 3, 4].map((i) => (
+                        <div key={i} className="h-20 animate-pulse rounded-xl bg-muted" />
                     ))}
                 </div>
-                <div className="h-12 animate-pulse rounded-xl bg-muted mt-6" />
-                <div className="space-y-2 mt-4">
-                    {[...Array(5)].map((_, i) => (
+                <div className="h-12 animate-pulse rounded-xl bg-muted" />
+                <div className="space-y-2">
+                    {[1, 2, 3].map((i) => (
                         <div key={i} className="h-16 animate-pulse rounded-xl bg-muted" />
                     ))}
                 </div>
@@ -79,30 +58,35 @@ export default function ApplicationsPage() {
 
     return (
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+            {/* Header */}
             <div className="mb-6">
-                <h1 className="text-2xl font-bold tracking-tight">Applications</h1>
-                <p className="text-sm text-muted-foreground mt-1">
-                    Track and manage all your job applications in one place.
+                <h1 className="text-2xl font-bold tracking-tight text-foreground">Applications</h1>
+                <p className="text-xs text-muted-foreground mt-1">
+                    Track and manage your application pipeline in real time.
                 </p>
             </div>
 
-            <ApplicationStats stats={stats} />
+            {/* Key Metrics */}
+            <ApplicationStatsGrid stats={stats} />
 
+            {/* Filter & Search Bar */}
             <ApplicationFilters
-                search={filters.search}
-                status={filters.status}
-                sort={filters.sort}
+                search={search}
+                statusFilter={statusFilter}
+                sort={sort}
                 onSearchChange={setSearch}
                 onStatusChange={setStatusFilter}
                 onSortChange={setSort}
             />
 
-            <div className="rounded-xl border border-border bg-card overflow-hidden shadow-sm">
-                <div className="hidden sm:grid grid-cols-4 gap-4 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground border-b border-border bg-muted/20">
-                    <div>Job</div>
-                    <div>Company</div>
-                    <div>Status</div>
-                    <div className="text-right">Actions</div>
+            {/* Applications List */}
+            <div className="rounded-xl border border-border bg-card overflow-hidden shadow-xs">
+                {/* Header strictly matched with row column spans: 5 / 3 / 2 / 2 */}
+                <div className="hidden sm:grid sm:grid-cols-12 gap-4 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground border-b border-border bg-muted/20">
+                    <div className="col-span-5">Job & Company</div>
+                    <div className="col-span-3">Status</div>
+                    <div className="col-span-2">Match Score</div>
+                    <div className="col-span-2">Actions</div>
                 </div>
 
                 {applications.length === 0 ? (
@@ -112,19 +96,20 @@ export default function ApplicationsPage() {
                         <ApplicationRow
                             key={app.id}
                             application={app}
-                            onView={handleView}
-                            onMove={handleMove}
+                            onView={(a) => setSelectedApp(a)}
+                            onStatusChange={updateStatus}
                             onDelete={handleDelete}
                         />
                     ))
                 )}
             </div>
 
+            {/* Details Modal */}
             <ApplicationModal
-                application={selectedApplication}
-                isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
-                onSave={handleModalSave}
+                application={selectedApp}
+                isOpen={!!selectedApp}
+                onClose={() => setSelectedApp(null)}
+                onSave={handleUpdateNotes}
             />
         </div>
     );

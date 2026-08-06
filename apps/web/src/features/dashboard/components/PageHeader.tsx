@@ -1,42 +1,60 @@
+import { useState } from "react";
+import { RefreshCw } from "lucide-react";
 
-
+import { Button } from "@/components/ui/button";
 import { useProfileStore } from "@/features/auth/stores/profile.store";
 
 interface PageHeaderProps {
-    action?: React.ReactNode;
+    onRefresh?: () => Promise<void> | void;
+    isRefreshing?: boolean;
 }
 
-export function PageHeader({
-    action,
-}: PageHeaderProps) {
+export function PageHeader({ onRefresh, isRefreshing }: PageHeaderProps) {
     const profile = useProfileStore((state) => state.profile);
+    const [localRefreshing, setLocalRefreshing] = useState(false);
 
-    const firstName =
-        profile?.full_name?.split(" ")[0] ?? "there";
+    const firstName = profile?.full_name?.split(" ")[0] ?? "there";
+    const greeting = "Good to see you";
+    const title = "Here is your activity at a glance.";
 
-    const greeting ="Good to see you "
+    const isLoading = isRefreshing ?? localRefreshing;
 
-    const title =
-        profile?.job_titles?.length
-            ? `You're preparing for ${profile.job_titles[0]} roles.`
-            : "Let's continue building your career.";
+    const handleRefresh = async () => {
+        if (!onRefresh) return;
+        setLocalRefreshing(true);
+        try {
+            await onRefresh();
+        } finally {
+            setLocalRefreshing(false);
+        }
+    };
 
     return (
-        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            <div className="space-y-2">
-
-                <h1 className="text-3xl font-bold tracking-tight">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1">
+                <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                     {greeting}, {firstName}
                 </h1>
 
-                <p className="max-w-2xl text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                     {title}
                 </p>
             </div>
 
-            <div className="shrink-0">
-                {action}
-            </div>
+            <Button
+                variant="outline"
+                size="sm"
+                onClick={handleRefresh}
+                disabled={isLoading}
+                className="h-9 gap-2 self-start font-medium shadow-xs transition-colors sm:self-auto"
+            >
+                <RefreshCw
+                    className={`h-3.5 w-3.5 transition-transform ${
+                        isLoading ? "animate-spin text-muted-foreground" : ""
+                    }`}
+                />
+                <span>{isLoading ? "Refreshing..." : "Refresh"}</span>
+            </Button>
         </div>
     );
 }

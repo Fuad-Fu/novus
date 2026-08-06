@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useState , useEffect} from "react";
 import { useNavigate } from "react-router";
 
 import { useProfile } from "@/features/auth/hooks/useProfile";
@@ -15,9 +15,22 @@ import {
 } from "../components/widgets";
 
 export default function DashboardPage() {
-    const { status, retry } = useAnalysisStatus();
+    const { status, rateLimitInfo, retry } = useAnalysisStatus();
     const navigate = useNavigate();
     const { profile, loading } = useProfile();
+    const isFailed = status === "failed";
+    // Key state used to force remount & refetch on all widgets
+    const [refreshKey, setRefreshKey] = useState(0);
+    const [isRefreshing, setIsRefreshing] = useState(false);
+
+    const handleRefresh = async () => {
+        setIsRefreshing(true);
+        setRefreshKey((prev) => prev + 1);
+        retry(); // Re-check matching eligibility & run status
+        
+        // Brief visual feedback timeout
+        setTimeout(() => setIsRefreshing(false), 500);
+    };
 
     useEffect(() => {
         if (!loading && profile && !profile.onboarding_completed) {
@@ -35,14 +48,20 @@ export default function DashboardPage() {
 
     return (
         <div className="space-y-8">
-            <PageHeader />
+            <PageHeader onRefresh={handleRefresh} isRefreshing={isRefreshing} />
 
-            <MatchingStatus status={status} onRetry={retry} />
+            {!isFailed &&
+                <MatchingStatus
+                    status={status}
+                    rateLimitInfo={rateLimitInfo}
+                    onRetry={retry}
+                />
+            }
 
-            <StatsGrid />
-
-            <div className="grid gap-8 xl:grid-cols-3">
+            {/* Changing refreshKey forces React to unmount and remount all child widgets, re-running their data fetching hooks */}
+            <div key={`widgets-${refreshKey}`} className="grid gap-8 xl:grid-cols-3">
                 <div className="space-y-8 xl:col-span-2">
+                    <StatsGrid />
                     <TopMatches />
                     <ApplicationPipeline />
                 </div>

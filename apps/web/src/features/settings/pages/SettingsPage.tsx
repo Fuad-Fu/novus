@@ -7,22 +7,10 @@ import {
     DangerZone,
 } from "../components";
 
-import { useSettings } from "../hooks/useSettings";
 
 export default function SettingsPage() {
-    const settings = useSettings();
     const [isDeleting, setIsDeleting] = useState(false);
 
-  
-
-    const handleUpgrade = async () => {
-        try {
-            await settings.upgradePlan();
-            toast.success("Plan upgraded to Premium!");
-        } catch {
-            toast.error("Failed to upgrade plan");
-        }
-    };
 
     const handleDeleteAccount = async () => {
         setIsDeleting(true);
@@ -47,12 +35,7 @@ export default function SettingsPage() {
 
             <AppearanceSection />
 
-            <PlanSection
-                plan={settings.plan}
-                usage={settings.usage}
-                loading={settings.loading}
-                onUpgrade={handleUpgrade}
-            />
+            <PlanSection/>
 
             <PasswordSection />
 

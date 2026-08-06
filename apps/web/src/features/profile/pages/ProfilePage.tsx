@@ -28,7 +28,6 @@ export default function ProfilePage() {
     const handleUploadResume = async (file: File) => {
         try {
             await uploadResume(file);
-            toast.success("Resume uploaded successfully");
         } catch {
             toast.error("Failed to upload resume");
         }

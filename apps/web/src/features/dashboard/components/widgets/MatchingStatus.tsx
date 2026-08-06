@@ -3,130 +3,148 @@ import {
     AlertCircle,
     Briefcase,
     CheckCircle2,
+    Clock,
     Loader2,
     RefreshCw,
     Sparkles,
     Target,
     X,
+    Zap,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-
-export type AnalysisStatus = "processing" | "completed" | "failed";
+import type { AnalysisStatus, RateLimitContext } from "../../hooks";
 
 interface MatchingStatusProps {
     status: AnalysisStatus;
+    rateLimitInfo?: RateLimitContext | null;
     onRetry?: () => void;
     onDismiss?: () => void;
 }
 
 const steps = [
-    { id: "criteria", label: "Analyzing job preferences & skills", icon: Target },
-    { id: "matching", label: "Scanning & scoring open positions", icon: Sparkles },
-    { id: "curating", label: "Curating your top job matches", icon: Briefcase },
+    { id: "criteria", label: "Mapping skill vectors", icon: Target },
+    { id: "matching", label: "Matching open opportunities", icon: Sparkles },
+    { id: "curating", label: "Ranking optimal fit scores", icon: Briefcase },
 ] as const;
 
-export function MatchingStatus({ status, onRetry, onDismiss }: MatchingStatusProps) {
+export function MatchingStatus({
+    status,
+    rateLimitInfo,
+    onRetry,
+    onDismiss,
+}: MatchingStatusProps) {
     const [visible, setVisible] = useState(true);
     const [currentStep, setCurrentStep] = useState(0);
 
-    // Simulate step progression during processing
     useEffect(() => {
         if (status !== "processing") return;
         const timers = [
-            setTimeout(() => setCurrentStep(1), 1800),
-            setTimeout(() => setCurrentStep(2), 3600),
+            setTimeout(() => setCurrentStep(1), 2500),
+            setTimeout(() => setCurrentStep(2), 5000),
         ];
         return () => timers.forEach(clearTimeout);
     }, [status]);
 
-    // Auto-dismiss on completed after a brief moment
     useEffect(() => {
         if (status === "completed") {
             const t = setTimeout(() => {
                 setVisible(false);
                 onDismiss?.();
-            }, 2500);
+            }, 3000);
             return () => clearTimeout(t);
         }
     }, [status, onDismiss]);
 
-    if (!visible) return null;
+    if (!visible || status === "idle") return null;
 
     const isProcessing = status === "processing";
     const isCompleted = status === "completed";
     const isFailed = status === "failed";
+    const isRateLimited = status === "rate_limited";
 
     return (
-        <div
-            className={cn(
-                "relative overflow-hidden rounded-2xl border p-5 shadow-sm transition-all duration-500 sm:p-6",
-                isProcessing && "bg-background/80 border-primary/20 dark:bg-background/60",
-                isCompleted && "bg-emerald-50/50 border-emerald-200/60 dark:bg-emerald-950/20 dark:border-emerald-800/30",
-                isFailed && "bg-destructive/5 border-destructive/20 dark:bg-destructive/10"
-            )}
-        >
-            {/* Ambient glow */}
+        <Card className="relative overflow-hidden border border-border bg-card p-5 shadow-xs transition-all duration-300 sm:p-6">
+            {/* Minimal top progress indicator line */}
             {isProcessing && (
-                <div className="pointer-events-none absolute -right-20 -top-20 h-40 w-40 rounded-full bg-primary/5 blur-3xl" />
+                <div className="absolute top-0 left-0 right-0 h-0.5 bg-muted">
+                    <div
+                        className="h-full bg-primary transition-all duration-700 ease-in-out"
+                        style={{
+                            width: `${((currentStep + 1) / steps.length) * 100}%`,
+                        }}
+                    />
+                </div>
             )}
 
-            <div className="relative flex items-start gap-4">
-                {/* Icon */}
+            <div className="flex items-start gap-4">
+                {/* Status Indicator Icon */}
                 <div
                     className={cn(
-                        "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border shadow-sm",
+                        "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors",
                         isProcessing && "bg-primary/10 border-primary/20 text-primary",
-                        isCompleted && "bg-emerald-100 border-emerald-200 text-emerald-700 dark:bg-emerald-900/30 dark:border-emerald-800/40 dark:text-emerald-400",
-                        isFailed && "bg-destructive/10 border-destructive/20 text-destructive"
+                        isCompleted && "bg-secondary border-border text-foreground",
+                        isFailed && "bg-destructive/10 border-destructive/20 text-destructive",
+                        isRateLimited && "bg-muted border-border text-muted-foreground"
                     )}
                 >
-                    {isProcessing && <Loader2 className="h-5 w-5 animate-spin" />}
-                    {isCompleted && <CheckCircle2 className="h-5 w-5" />}
-                    {isFailed && <AlertCircle className="h-5 w-5" />}
+                    {isProcessing && <Loader2 className="h-4 w-4 animate-spin" />}
+                    {isCompleted && <CheckCircle2 className="h-4 w-4 text-emerald-500" />}
+                    {isFailed && <AlertCircle className="h-4 w-4 text-destructive" />}
+                    {isRateLimited && <Clock className="h-4 w-4" />}
                 </div>
 
-                {/* Content */}
                 <div className="flex-1 min-w-0">
+                    {/* Header Row */}
                     <div className="flex items-center justify-between gap-3">
-                        <h3
-                            className={cn(
-                                "text-sm font-semibold",
-                                isFailed && "text-destructive"
-                            )}
-                        >
-                            {isProcessing && "Finding your job matches..."}
-                            {isCompleted && "Job matching complete!"}
-                            {isFailed && "Job matching failed"}
-                        </h3>
+                        <div className="flex items-center gap-2.5">
+                            <h3 className="text-md font-semibold tracking-tight text-foreground">
+                                {isProcessing && "Finding your job matches"}
+                                {isCompleted && "Job matching complete"}
+                                {isFailed && "Job matching failed"}
+                                {isRateLimited &&
+                                    (rateLimitInfo?.isProUpsell
+                                        ? "Digest limit reached"
+                                        : "No active matches found")}
+                            </h3>
 
-                        {/* Dismiss button (not shown during processing) */}
+                            {isProcessing && (
+                                <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
+                                    Processing
+                                </span>
+                            )}
+                        </div>
+
                         {!isProcessing && (
                             <button
                                 onClick={() => {
                                     setVisible(false);
                                     onDismiss?.();
                                 }}
-                                className="rounded-lg p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                aria-label="Dismiss banner"
                             >
                                 <X className="h-4 w-4" />
                             </button>
                         )}
                     </div>
 
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    {/* Subtitle Message */}
+                    <p className="mt-1 text-md text-muted-foreground leading-relaxed">
                         {isProcessing &&
-                            "Our AI engine is matching live job opportunities to your profile. You can explore your dashboard while we work."}
+                            "Our AI engine is scoring live job postings against your profile."}
                         {isCompleted &&
-                            "We've found matching positions tailored to your skills and preferences."}
+                            "We found new matched positions based on your latest preferences and skills."}
                         {isFailed &&
-                            "We couldn't retrieve job matches right now. You can retry the search."}
+                            "We couldn't connect to the matching engine right now. Please try again."}
+                        {isRateLimited && rateLimitInfo?.message}
                     </p>
 
-                    {/* Processing steps */}
+                    {/* Micro Stepper Cards */}
                     {isProcessing && (
-                        <div className="mt-4 space-y-2.5">
+                        <div className="mt-4 grid gap-2 sm:grid-cols-3">
                             {steps.map((step, index) => {
                                 const isDone = index < currentStep;
                                 const isActive = index === currentStep;
@@ -135,78 +153,60 @@ export function MatchingStatus({ status, onRetry, onDismiss }: MatchingStatusPro
                                     <div
                                         key={step.id}
                                         className={cn(
-                                            "flex items-center gap-3 text-sm transition-all duration-500",
-                                            isDone && "text-foreground",
-                                            isActive && "text-foreground",
-                                            !isDone && !isActive && "text-muted-foreground"
+                                            "flex items-center gap-2.5 rounded-lg border px-3 py-2 text-xs transition-all duration-300",
+                                            isDone && "bg-muted/40 border-border text-foreground",
+                                            isActive && "bg-primary/5 border-primary/30 text-foreground font-medium",
+                                            !isDone && !isActive && "bg-transparent border-border/40 text-muted-foreground/60"
                                         )}
                                     >
                                         <div
                                             className={cn(
-                                                "flex h-5 w-5 items-center justify-center rounded-full border transition-all duration-500",
-                                                isDone &&
-                                                    "border-emerald-500 bg-emerald-500 text-white",
-                                                isActive &&
-                                                    "border-primary text-primary",
-                                                !isDone &&
-                                                    !isActive &&
-                                                    "border-muted-foreground/30 text-muted-foreground"
+                                                "flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px]",
+                                                isDone && "bg-primary text-primary-foreground",
+                                                isActive && "border border-primary text-primary",
+                                                !isDone && !isActive && "border border-border text-muted-foreground"
                                             )}
                                         >
                                             {isDone ? (
-                                                <CheckCircle2 className="h-3 w-3" />
+                                                <CheckCircle2 className="h-2.5 w-2.5 stroke-[3]" />
                                             ) : isActive ? (
-                                                <Loader2 className="h-3 w-3 animate-spin" />
+                                                <Loader2 className="h-2.5 w-2.5 animate-spin" />
                                             ) : (
-                                                <span className="text-[10px] font-bold">
-                                                    {index + 1}
-                                                </span>
+                                                <span>{index + 1}</span>
                                             )}
                                         </div>
-                                        <span className="font-medium">{step.label}</span>
+                                        <span className="truncate">{step.label}</span>
                                     </div>
                                 );
                             })}
                         </div>
                     )}
 
-                    {/* Actions */}
+                    {/* Action Footer */}
+                    {isRateLimited && rateLimitInfo?.isProUpsell && (
+                        <div className="mt-3.5 flex items-center gap-2">
+                            <Button size="sm" className="h-8 gap-1.5 text-xs font-medium">
+                                <Zap className="h-3.5 w-3.5 fill-current text-primary-foreground" />
+                                Upgrade to Pro
+                            </Button>
+                        </div>
+                    )}
+
                     {isFailed && (
-                        <div className="mt-4 flex gap-3">
+                        <div className="mt-3.5 flex items-center gap-2">
                             <Button
                                 size="sm"
+                                variant="outline"
                                 onClick={onRetry}
-                                className="gap-2"
+                                className="h-8 gap-1.5 text-xs"
                             >
                                 <RefreshCw className="h-3.5 w-3.5" />
-                                Retry matching
-                            </Button>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => {
-                                    setVisible(false);
-                                    onDismiss?.();
-                                }}
-                            >
-                                Dismiss
+                                Retry Matching
                             </Button>
                         </div>
                     )}
                 </div>
             </div>
-
-            {/* Progress bar for processing */}
-            {isProcessing && (
-                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-muted">
-                    <div
-                        className="h-full bg-primary transition-all duration-1000 ease-out"
-                        style={{
-                            width: `${((currentStep + 1) / steps.length) * 100}%`,
-                        }}
-                    />
-                </div>
-            )}
-        </div>
+        </Card>
     );
 }

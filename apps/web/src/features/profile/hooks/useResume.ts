@@ -4,7 +4,7 @@ import { useProfileStore } from "@/features/auth";
 import type { Profile } from "@/features/auth/types/profile";
 import { profileService } from "@/features/auth";
 import { useResumeStore } from "../stores";
-
+import { supabase } from "@/lib/supabase";
 
 type UpdateProfileInput = Partial<
     Pick<
@@ -15,6 +15,7 @@ type UpdateProfileInput = Partial<
         | "job_titles"
         | "experience_level"
         | "employment_types"
+        | "resume_parsed"
         | "resume_url"
     >
 >;
@@ -22,6 +23,7 @@ type UpdateProfileInput = Partial<
 export function useResume() {
 
     const {
+        profile,
         setProfile,
     } = useProfileStore();
 
@@ -41,6 +43,18 @@ export function useResume() {
         [setProfile]
     );
 
+    const  deleteOldReview = async() => {
+        const { error } = await supabase
+            .from("resume_reviews")
+            .delete()
+            .eq("user_id", profile?.id);
+
+        if (error) {
+            console.error("Error deleting old resume review:", error.message);
+            throw error;
+        }
+    };
+
     const uploadResume = async (file: File) => {
 
         setUploading(true);
@@ -48,8 +62,11 @@ export function useResume() {
             const resumeUrl = await resumeService.uploadResume(file);
 
             await updateProfile({
-                resume_url: resumeUrl
+                resume_url: resumeUrl,
+                resume_parsed: false,
             });
+
+            await deleteOldReview();
 
             const metadata = await resumeService.getResumeMetadata();
 
@@ -58,6 +75,7 @@ export function useResume() {
             setUploading(false);
         }
     };
+    
 
     const fetchResumeInfo = async () => {
         setUploading(true);
