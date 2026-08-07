@@ -104,12 +104,7 @@ export function PricingPreview() {
                                 </p>
                             </div>
 
-                            <div className="text-right">
-                                <p className="text-4xl font-bold">$9</p>
-                                <p className="text-sm text-muted-foreground">
-                                    / month
-                                </p>
-                            </div>
+                            
                         </div>
 
                         <div className="mt-8 space-y-4">

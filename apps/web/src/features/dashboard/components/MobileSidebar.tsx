@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Menu } from "lucide-react";
 import { NavLink } from "react-router";
 
@@ -14,8 +15,10 @@ import {
 import { SidebarFooter } from "./SidebarFooter";
 
 export function MobileSidebar() {
+    const [open, setOpen] = useState(false);
+
     return (
-        <Sheet>
+        <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger>
                 <Button
                     variant="ghost"
@@ -44,6 +47,7 @@ export function MobileSidebar() {
                                     <NavLink
                                         to={item.href}
                                         end={item.href === "/dashboard"}
+                                        onClick={() => setOpen(false)}
                                         className={({ isActive }) =>
                                             [
                                                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
@@ -61,7 +65,7 @@ export function MobileSidebar() {
                         })}
                     </ul>
                 </nav>
-                <SidebarFooter/>
+                <SidebarFooter />
             </SheetContent>
         </Sheet>
     );

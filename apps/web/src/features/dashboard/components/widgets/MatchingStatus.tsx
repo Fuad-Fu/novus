@@ -39,6 +39,18 @@ export function MatchingStatus({
     const [visible, setVisible] = useState(true);
     const [currentStep, setCurrentStep] = useState(0);
 
+    // Reset visibility and steps whenever analysis restarts
+    useEffect(() => {
+        if (status === "processing" || status === "failed" || status === "rate_limited") {
+            const timer = setTimeout(() => {
+                setVisible(true);
+                setCurrentStep(0);
+            }, 0);
+
+            return () => clearTimeout(timer);
+        }
+    }, [status]);
+
     useEffect(() => {
         if (status !== "processing") return;
         const timers = [
