@@ -46,24 +46,23 @@ export function getDigestCooldown(lastDigestAt: string | null, isPro: boolean) {
 
 export const jobDigestService = {
     async checkEligibility(userId: string) {
-        // Fetch profile info for digest cooldown calculation
         const { data: profile } = await supabase
             .from("profiles")
             .select("last_digest_at, is_pro_user")
             .eq("id", userId)
             .maybeSingle();
 
-        // Count active job matches
+        // Count ACTIVE job matches instead of all historical matches
         const { count } = await supabase
             .from("job_digest")
             .select("id", { count: "exact", head: true })
-            .eq("user_id", userId);
+            .eq("user_id", userId)
+            .in("status", ["pending", "reviewed"]);
 
         const isPro = Boolean(profile?.is_pro_user);
         const activeMatchesCount = count ?? 0;
         const cooldown = getDigestCooldown(profile?.last_digest_at ?? null, isPro);
 
-        // Run ONLY if 0 active matches OR cooldown has expired
         const shouldRun = activeMatchesCount === 0 || cooldown.allowed;
 
         return {
@@ -80,13 +79,10 @@ export const jobDigestService = {
 
         const response = await fetch(`${API_BASE_URL}/digest-jobs`, {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ user_id: user.id }),
         });
 
-        // 429 Too Many Requests & 402 Payment Required indicate rate limits
         if (response.status === 429 || response.status === 402) {
             const errData = await response.json().catch(() => ({}));
             return {
@@ -127,6 +123,11 @@ export const jobDigestService = {
             )
             .subscribe();
 
+        // Buffer timestamp by 10s to account for client/server clock drift
+        const bufferedStartTime = new Date(
+            new Date(startedAt).getTime() - 10000
+        ).toISOString();
+
         const startTime = Date.now();
         const interval = setInterval(async () => {
             if (Date.now() - startTime > 90000) {
@@ -140,7 +141,7 @@ export const jobDigestService = {
                 .from("job_digest")
                 .select("created_at")
                 .eq("user_id", userId)
-                .gte("created_at", startedAt)
+                .gte("created_at", bufferedStartTime)
                 .limit(1);
 
             if (!error && data && data.length > 0) {

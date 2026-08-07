@@ -24,7 +24,6 @@ export function useAnalysisStatus() {
                 return;
             }
 
-            // 1. Check eligibility before altering state
             const { shouldRun, activeMatchesCount, isPro, cooldown } =
                 await jobDigestService.checkEligibility(user.id);
 
@@ -35,7 +34,6 @@ export function useAnalysisStatus() {
                 return;
             }
 
-            // 2. Set processing state after eligibility check
             setStatus("processing");
             const result = await jobDigestService.triggerDigest();
 
@@ -46,13 +44,13 @@ export function useAnalysisStatus() {
 
                 if (activeMatchesCount === 0 && !isPro) {
                     setRateLimitInfo({
-                        message: "Digest limit reached. Subscribe to Pro plan to get active job matches quickly!",
+                        message: `Subscribe to Pro plan to get active job matches quickly! or wait ${cooldown.formatted || "a short while"} before requesting your next match batch`,
                         isProUpsell: true,
                         isPro: false,
                     });
                 } else if (activeMatchesCount === 0 && isPro) {
                     setRateLimitInfo({
-                        message: `Pro digest limit reached. Please wait ${cooldown.formatted || "a short while"} before requesting your next match batch.`,
+                        message: `We are tirelessly searching job for you. Please wait ${cooldown.formatted || "a short while"}`,
                         isProUpsell: false,
                         isPro: true,
                     });
@@ -66,7 +64,6 @@ export function useAnalysisStatus() {
                 return;
             }
 
-            // 3. Listen for completion
             const cleanup = jobDigestService.listenForCompletion(
                 user.id,
                 result.startedAt,
@@ -107,6 +104,7 @@ export function useAnalysisStatus() {
 
     const retry = useCallback(() => {
         setRateLimitInfo(null);
+        setStatus("processing");
         void startDigest(() => true);
     }, [startDigest]);
 
