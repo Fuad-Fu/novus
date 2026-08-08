@@ -1,5 +1,5 @@
 
-import { ArrowRight, FileUp, FileSearch, Sparkles, LayoutDashboard } from "lucide-react";
+import { FileUp, FileSearch, Sparkles, LayoutDashboard } from "lucide-react";
 
 import { Container, Section } from "@/components/layout";
 
@@ -13,17 +13,17 @@ const steps = [
     },
     {
         number: "02",
+        icon: Sparkles,
+        title: "Daily Job Digest",
+        description:
+            "Receive curated matches every day. Each opportunity includes a 0–100 Match Score and surfaces the Missing Skills so you can decide with confidence.",
+    },
+    {
+        number: "03",
         icon: FileSearch,
         title: "AI Resume Review",
         description:
             "Get a full AI analysis of your resume. Catch ATS red flags, understand your strengths, and receive actionable recommendations to improve your profile before you apply.",
-    },
-    {
-        number: "03",
-        icon: Sparkles,
-        title: "Daily Job Digest",
-        description:
-            "Receive curated matches every day. Each opportunity includes a 0–100 Match Score and surfaces the Top 3 Missing Skills so you can decide with confidence.",
     },
     {
         number: "04",
@@ -57,7 +57,7 @@ export function HowItWorks() {
                     <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl lg:text-5xl">
                         From profile to{" "}
                         <span className="relative inline-block">
-                            hired
+                            hired 
                             <svg
                                 className="absolute -bottom-1 left-0 w-full text-primary/20"
                                 viewBox="0 0 120 8"
@@ -95,7 +95,7 @@ export function HowItWorks() {
                     </div>
 
                     <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-                        {steps.map((step, index) => {
+                        {steps.map((step) => {
                             const Icon = step.icon;
 
                             return (
@@ -111,11 +111,6 @@ export function HowItWorks() {
                                         <Icon
                                             className={`relative z-10 size-5 transition-colors duration-500 lg:size-6`}
                                         />
-                                        <span
-                                            className={`absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full text-[9px] font-bold shadow-sm transition-colors duration-500`}
-                                        >
-                                            {step.number}
-                                        </span>
                                     </div>
 
                                     {/* Content */}
@@ -130,40 +125,9 @@ export function HowItWorks() {
                                         </p>
                                     </div>
 
-                                    {/* Arrow connector (desktop, between cards) */}
-                                    {index < steps.length - 1 && (
-                                        <div className="pointer-events-none absolute top-5 right-0 hidden translate-x-1/2 sm:block lg:top-6">
-                                            <div className="flex h-6 w-6 items-center justify-center rounded-full border bg-background shadow-sm lg:h-7 lg:w-7">
-                                                <ArrowRight className="h-3 w-3 text-muted-foreground lg:h-3.5 lg:w-3.5" />
-                                            </div>
-                                        </div>
-                                    )}
                                 </div>
                             );
                         })}
-                    </div>
-                </div>
-
-                {/* Bottom stat */}
-                <div className="mx-auto mt-16 flex max-w-lg flex-col items-center gap-4 rounded-2xl border bg-background/60 p-6 shadow-sm backdrop-blur-sm sm:flex-row sm:justify-center sm:gap-8 sm:p-8">
-                    <div className="text-center">
-                        <p className="text-3xl font-bold tracking-tight text-muted-foreground line-through decoration-primary/40 decoration-2">
-                            15m
-                        </p>
-                        <p className="mt-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                            Traditional search
-                        </p>
-                    </div>
-                    <div className="flex h-8 items-center">
-                        <ArrowRight className="h-5 w-5 text-primary" />
-                    </div>
-                    <div className="text-center">
-                        <p className="text-3xl font-bold tracking-tight text-primary">
-                            &lt; 5m
-                        </p>
-                        <p className="mt-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                            With Novus
-                        </p>
                     </div>
                 </div>
             </Container>

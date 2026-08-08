@@ -14,11 +14,14 @@ interface RawJobDigest {
     key_requirements: string[];
     summary: string;
     missing_skills: string[];
-    status: "pending" | "applied" | "dismissed";
+    status: "pending" | "applied" | "dismissed" | "reviewed";
 }
 
 export const jobDigestService = {
     async getJobs(): Promise<Job[]> {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return [];
+
         const { data, error } = await supabase
             .from("job_digest")
             .select(`
@@ -36,6 +39,7 @@ export const jobDigestService = {
                 company_name,
                 company_logo
             `)
+            .eq("user_id", user.id)
             .in("status", ["pending", "reviewed"])
             .order("match_score", { ascending: false });
 
@@ -59,28 +63,40 @@ export const jobDigestService = {
     },
 
     async applyJob(id: string) {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) throw new Error("User not authenticated");
+
         const { error } = await supabase
             .from("job_digest")
             .update({ status: "applied" })
-            .eq("id", id);
+            .eq("id", id)
+            .eq("user_id", user.id);
         
         if (error) throw error;
     },
 
     async reviewJob(id: string) {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) throw new Error("User not authenticated");
+
         const { error } = await supabase
             .from("job_digest")
             .update({ status: "reviewed" })
-            .eq("id", id);
+            .eq("id", id)
+            .eq("user_id", user.id);
 
         if (error) throw error;
     },
 
     async dismissJob(id: string) {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) throw new Error("User not authenticated");
+
         const { error } = await supabase
             .from("job_digest")
             .update({ status: "dismissed" })
-            .eq("id", id);
+            .eq("id", id)
+            .eq("user_id", user.id);
 
         if (error) throw error;
     },

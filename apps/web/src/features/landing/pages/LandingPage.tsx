@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { useLocation } from "react-router";
 import {
     Navbar,
     Hero,
@@ -8,22 +10,17 @@ import {
     FinalCTA,
     Footer,
 } from "../components";
-import { useTheme } from "@/hooks/useTheme";
-import { useEffect } from "react";
-import { useLocation } from "react-router";
-
 
 export function LandingPage() {
-
-    const { theme, setTheme } = useTheme();
-    if (theme !== "dark") setTheme("dark");
-
     const { hash } = useLocation();
+
 
     useEffect(() => {
         if (!hash) return;
 
-        const element = document.querySelector(hash);
+
+        const targetId = hash.replace("#", "");
+        const element = document.getElementById(targetId);
 
         if (element) {
             element.scrollIntoView({
@@ -33,9 +30,8 @@ export function LandingPage() {
         }
     }, [hash]);
 
-
     return (
-        <>
+        <div className="dark bg-background text-foreground min-h-screen">
             <Navbar />
 
             <main>
@@ -48,6 +44,6 @@ export function LandingPage() {
             </main>
 
             <Footer />
-        </>
+        </div>
     );
 }

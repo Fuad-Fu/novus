@@ -1,4 +1,4 @@
-import { Compass, FileText, LayoutDashboard, ArrowRight } from "lucide-react";
+import { Compass, FileText, LayoutDashboard } from "lucide-react";
 
 import { Container, Section } from "@/components/layout";
 
@@ -77,19 +77,14 @@ export function ValueProposition() {
                         <div className="mx-auto h-px w-2/3 bg-linear-to-r from-transparent via-border to-transparent" />
                     </div>
 
-                    {valuePillars.map((pillar, index) => {
+                    {valuePillars.map((pillar) => {
                         const Icon = pillar.icon;
-                        const isLast = index === valuePillars.length - 1;
 
                         return (
                             <div
                                 key={pillar.title}
                                 className="group relative rounded-2xl border bg-background/60 p-6 shadow-sm backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:bg-background hover:shadow-lg sm:p-8"
                             >
-                                {/* Step number */}
-                                <span className="absolute -top-3 left-6 inline-flex h-6 items-center rounded-full bg-primary px-2.5 text-[10px] font-bold uppercase tracking-wider text-primary-foreground shadow-sm">
-                                    {pillar.step}
-                                </span>
 
                                 {/* Icon */}
                                 <div className="mt-2 flex size-12 items-center justify-center rounded-xl border bg-muted/50 shadow-sm transition-colors group-hover:bg-primary/5 group-hover:border-primary/20">
@@ -108,33 +103,9 @@ export function ValueProposition() {
                                         {pillar.description}
                                     </p>
                                 </div>
-
-                                {/* Arrow connector (desktop, between cards) */}
-                                {!isLast && (
-                                    <div className="pointer-events-none absolute -right-4 top-1/2 hidden -translate-y-1/2 md:block">
-                                        <div className="flex h-8 w-8 items-center justify-center rounded-full border bg-background shadow-sm">
-                                            <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
-                                        </div>
-                                    </div>
-                                )}
                             </div>
                         );
                     })}
-                </div>
-
-                {/* Bottom stat / trust bar */}
-                <div className="mx-auto mt-16 flex max-w-2xl flex-wrap items-center justify-center gap-8 border-t pt-8">
-                    <div className="text-center">
-                        <p className="text-2xl font-bold tracking-tight text-primary">15 min</p>
-                        <p className="text-xs font-medium text-muted-foreground">Traditional apply</p>
-                    </div>
-                    <div className="flex h-8 items-center">
-                        <ArrowRight className="h-4 w-4 text-muted-foreground/50" />
-                    </div>
-                    <div className="text-center">
-                        <p className="text-2xl font-bold tracking-tight text-primary">&lt; 5 min</p>
-                        <p className="text-xs font-medium text-muted-foreground">With Novus</p>
-                    </div>
                 </div>
             </Container>
         </Section>

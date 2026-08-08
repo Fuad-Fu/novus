@@ -3,7 +3,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { Button } from "@/components/ui/button";
-import { Brand } from "@/components/common";
 import { toast } from "sonner";
 
 import {
@@ -52,11 +51,20 @@ export const ResetPasswordPage = () => {
     };
 
     return (
-        <div className="relative flex min-h-screen flex-col items-center justify-center px-4 py-12 sm:px-6">
+        <div className="dark relative flex min-h-screen flex-col items-center justify-center px-4 py-12 sm:px-6">
             <AuthBackground />
 
             <div className="mb-5">
-                <Brand />
+                <Link
+                    to="/"
+                    className="flex items-center gap-2 text-lg font-semibold tracking-tight"
+                >
+                    <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
+                        N
+                    </span>
+
+                    <span className="text-white">Novus</span>
+                </Link>
             </div>
 
             <AuthCard

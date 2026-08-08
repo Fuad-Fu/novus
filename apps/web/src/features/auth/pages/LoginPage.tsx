@@ -15,7 +15,6 @@ import {
   PasswordInput,
   SocialButton,
 } from '../components';
-import { Brand } from '@/components/common';
 import { useNavigate } from "react-router";
 import { toast } from 'sonner';
 
@@ -54,11 +53,20 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col items-center justify-center px-4 py-12 sm:px-6">
+    <div className="dark relative min-h-screen flex flex-col items-center justify-center px-4 py-12 sm:px-6">
       <AuthBackground />
 
       <div className='mb-5'>
-        <Brand />
+        <Link
+          to="/"
+          className="flex items-center gap-2 text-lg font-semibold tracking-tight"
+        >
+          <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
+            N
+          </span>
+
+          <span className="text-white">Novus</span>
+        </Link>
       </div>
 
       <AuthCard title="Welcome back" subtitle="Sign in to your account to continue">

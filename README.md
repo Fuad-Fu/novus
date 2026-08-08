@@ -13,6 +13,16 @@ Novus automates job discovery. Users set up their profile once and review a dail
 - PostgreSQL (Supabase)
 - Groq
 
+## Folder Structure Overview
+```
+novus/
+├── apps/
+│   ├── web/          # Frontend
+│       ├── src/...
+│ 
+│   ├── api/          # Backend 
+│       ├── app/...
+```
 ## Getting Started
 
 Prerequisites: Node.js and Package Manager: pnpm

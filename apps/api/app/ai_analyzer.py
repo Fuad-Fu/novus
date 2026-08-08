@@ -83,7 +83,7 @@ def analyze_resume_text(resume_text: str, max_attempts: int = 5) -> ResumeAnalys
         "You are an elite executive resume coach, ATS optimization expert, and technical recruiter.\n"
         "Analyze the provided resume text thoroughly.\n"
         "CRITICAL RULES:\n"
-        "1. Address the user directly in the second person only ('you', 'your'). Never use third-person terms like 'the candidate or any name' .\n"
+        "1. Address the user directly in the second person only ('you', 'your'). Never use third-person terms like 'the candidate or don't specify any name' .\n"
         "2. Keep all finding descriptions and the score summary short, crisp, and concise (maximum 1-2 brief sentences, similar to a punchy bullet point). Avoid long paragraphs.\n"
         "3. Ensure your findings use IDs starting with 's' for strengths, 'i' for improvements, and 'a' for additions.\n"
         "Return ONLY a valid JSON object strictly matching this schema:\n"
@@ -138,7 +138,7 @@ def evaluate_job_match(resume_text: str, job: Dict[str, Any], max_attempts: int 
         "1. FLEXIBLE ON EQUIVALENTS: Do NOT heavily penalize adjacent. Grant fair credit for equivalent experience.\n"
         "2. STRICT ON UNMATCHED GAPS: Strictly deduct points if a core requirement has ZERO overlap or no transferable skill present in the resume.\n"
         "3. Keep ALL outputs extremely concise, brief, and direct. Avoid verbose explanations.\n"
-        "4. Address the user directly in the second person ('you', 'your'). Never use third-person terms like 'the candidate'.\n"
+        "4. Address the user directly in the second person only ('you', 'your'). Never use third-person terms like 'the candidate ' and also DON'T specify the user's name .\n"
         "Return ONLY a valid JSON object strictly matching this schema:\n"
         f"{schema_json}"
     )

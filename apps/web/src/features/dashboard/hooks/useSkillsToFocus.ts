@@ -12,45 +12,76 @@ export function useSkillsToFocus(limit = 4) {
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
+        let isMounted = true;
+
         async function fetchSkills() {
-            const { data, error } = await supabase
-                .from("job_digest")
-                .select("missing_skills")
-                .in("status", ["pending", "reviewed"]);
+            try {
+                // 1. Get authenticated user
+                const { data: { user } } = await supabase.auth.getUser();
 
-            if (error || !data) {
-                setIsLoading(false);
-                return;
-            }
+                if (!isMounted) return;
 
-            const totalJobs = data.length;
-            const skillCounts: Record<string, number> = {};
-
-            data.forEach((row) => {
-                const list = row.missing_skills as string[] | null;
-                if (Array.isArray(list)) {
-                    list.forEach((skill) => {
-                        if (skill) {
-                            skillCounts[skill] = (skillCounts[skill] || 0) + 1;
-                        }
-                    });
+                if (!user) {
+                    setSkills([]);
+                    setIsLoading(false);
+                    return;
                 }
-            });
 
-            const computedSkills: SkillFocus[] = Object.entries(skillCounts)
-                .map(([name, count]) => ({
-                    name,
-                    jobs: count,
-                    demand: totalJobs > 0 ? Math.round((count / totalJobs) * 100) : 0,
-                }))
-                .sort((a, b) => b.jobs - a.jobs)
-                .slice(0, limit);
+                // 2. Fetch missing skills scoped to current user
+                const { data, error } = await supabase
+                    .from("job_digest")
+                    .select("missing_skills")
+                    .eq("user_id", user.id)
+                    .in("status", ["pending", "reviewed"]);
 
-            setSkills(computedSkills);
-            setIsLoading(false);
+                if (!isMounted) return;
+
+                if (error || !data) {
+                    setSkills([]);
+                    setIsLoading(false);
+                    return;
+                }
+
+                const totalJobs = data.length;
+                const skillCounts: Record<string, number> = {};
+
+                data.forEach((row) => {
+                    const list = row.missing_skills as string[] | null;
+                    if (Array.isArray(list)) {
+                        list.forEach((skill) => {
+                            if (skill) {
+                                skillCounts[skill] = (skillCounts[skill] || 0) + 1;
+                            }
+                        });
+                    }
+                });
+
+                const computedSkills: SkillFocus[] = Object.entries(skillCounts)
+                    .map(([name, count]) => ({
+                        name,
+                        jobs: count,
+                        demand: totalJobs > 0 ? Math.round((count / totalJobs) * 100) : 0,
+                    }))
+                    .sort((a, b) => b.jobs - a.jobs)
+                    .slice(0, limit);
+
+                setSkills(computedSkills);
+            } catch {
+                if (isMounted) {
+                    setSkills([]);
+                }
+            } finally {
+                if (isMounted) {
+                    setIsLoading(false);
+                }
+            }
         }
 
-        fetchSkills();
+        void fetchSkills();
+
+        return () => {
+            isMounted = false;
+        };
     }, [limit]);
 
     return { skills, isLoading };

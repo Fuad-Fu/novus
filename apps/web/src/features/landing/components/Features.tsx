@@ -1,5 +1,4 @@
 import {
-    ArrowRight,
     BriefcaseBusiness,
     FileSearch,
     LayoutDashboard,
@@ -102,9 +101,6 @@ export function Features() {
                                             <div className="flex size-11 items-center justify-center rounded-xl border bg-muted/50 shadow-sm transition-all duration-300 group-hover:border-primary/20 group-hover:bg-primary/5 group-hover:shadow-md">
                                                 <Icon className="size-5 text-primary transition-transform duration-300 group-hover:scale-110" />
                                             </div>
-                                            <span className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground shadow-sm">
-                                                {feature.step}
-                                            </span>
                                         </div>
 
                                         {/* Content */}
@@ -115,13 +111,6 @@ export function Features() {
                                             <p className="mt-2 max-w-lg text-sm leading-6 text-muted-foreground">
                                                 {feature.description}
                                             </p>
-                                        </div>
-
-                                        {/* Arrow indicator on hover */}
-                                        <div className="hidden shrink-0 items-center self-center opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100 sm:flex">
-                                            <div className="flex h-8 w-8 items-center justify-center rounded-full border bg-background shadow-sm">
-                                                <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
-                                            </div>
                                         </div>
                                     </div>
                                 );

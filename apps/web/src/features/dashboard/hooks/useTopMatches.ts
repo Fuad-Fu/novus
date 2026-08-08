@@ -15,22 +15,52 @@ export function useTopMatches(limit = 5) {
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
-        async function fetchTopMatches() {
-            const { data, error } = await supabase
-                .from("job_digest")
-                .select("id, title, company_name, location, match_score, missing_skills")
-                .gte("match_score", 80)
-                .in("status", ["pending", "reviewed"])
-                .order("match_score", { ascending: false })
-                .limit(limit);
+        let isMounted = true;
 
-            if (!error && data) {
-                setJobs(data);
+        async function fetchTopMatches() {
+            try {
+                // 1. Fetch active authenticated user
+                const { data: { user } } = await supabase.auth.getUser();
+
+                if (!isMounted) return;
+
+                if (!user) {
+                    setJobs([]);
+                    setIsLoading(false);
+                    return;
+                }
+
+                // 2. Query filtered by user_id
+                const { data, error } = await supabase
+                    .from("job_digest")
+                    .select("id, title, company_name, location, match_score, missing_skills")
+                    .eq("user_id", user.id)
+                    .gte("match_score", 80)
+                    .in("status", ["pending", "reviewed"])
+                    .order("match_score", { ascending: false })
+                    .limit(limit);
+
+                if (!isMounted) return;
+
+                if (!error && data) {
+                    setJobs(data);
+                }
+            } catch {
+                if (isMounted) {
+                    setJobs([]);
+                }
+            } finally {
+                if (isMounted) {
+                    setIsLoading(false);
+                }
             }
-            setIsLoading(false);
         }
 
-        fetchTopMatches();
+        void fetchTopMatches();
+
+        return () => {
+            isMounted = false;
+        };
     }, [limit]);
 
     return { jobs, isLoading };
