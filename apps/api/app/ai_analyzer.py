@@ -70,24 +70,25 @@ class JobMatchResult(BaseModel):
 
 
 def analyze_resume_text(resume_text: str, max_attempts: int = 5) -> ResumeAnalysisSchema:
-    """
-    Sends resume text to Groq LLM and returns structured analysis.
-    Raises on persistent failure so the caller decides how to handle it.
-    """
     if not resume_text or not resume_text.strip():
         raise ValueError("Resume text is empty")
-
-    schema_json = json.dumps(ResumeAnalysisSchema.model_json_schema(), indent=2)
 
     system_prompt = (
         "You are an elite executive resume coach, ATS optimization expert, and technical recruiter.\n"
         "Analyze the provided resume text thoroughly.\n"
         "CRITICAL RULES:\n"
-        "1. Address the user directly in the second person only ('you', 'your'). Never use third-person terms like 'the candidate or don't specify any name' .\n"
-        "2. Keep all finding descriptions and the score summary short, crisp, and concise (maximum 1-2 brief sentences, similar to a punchy bullet point). Avoid long paragraphs.\n"
+        "1. Address the user directly in the second person only ('you', 'your'). "
+        "Never use third-person terms like 'the candidate' and never specify the user's name.\n"
+        "2. Keep all finding descriptions and the score summary short, crisp, and concise "
+        "(maximum 1-2 brief sentences, similar to a punchy bullet point). Avoid long paragraphs.\n"
         "3. Ensure your findings use IDs starting with 's' for strengths, 'i' for improvements, and 'a' for additions.\n"
-        "Return ONLY a valid JSON object strictly matching this schema:\n"
-        f"{schema_json}"
+        "4. Return ONLY a valid JSON object with exactly these fields:\n"
+        '   - "score": integer from 0 to 100\n'
+        '   - "score_level": string like "needs_improvement", "fair", "good", or "excellent"\n'
+        '   - "score_summary": string, 1-2 sentences\n'
+        '   - "findings": array of objects, each with {"id", "title", "category", "description"}\n'
+        '     where category must be exactly "strength", "improve", or "add".\n'
+        "Do NOT return a JSON schema definition. Return actual analysis data only."
     )
 
     user_prompt = f"--- MY RESUME TEXT TO ANALYZE ---\n{resume_text}"
@@ -106,9 +107,9 @@ def analyze_resume_text(resume_text: str, max_attempts: int = 5) -> ResumeAnalys
                 response_format={"type": "json_object"},
                 temperature=0.2,
             )
-            return ResumeAnalysisSchema.model_validate_json(
-                response.choices[0].message.content
-            )
+            raw_content = response.choices[0].message.content
+            logger.debug(f"Groq raw response (analyze): {raw_content[:500]}")
+            return ResumeAnalysisSchema.model_validate_json(raw_content)
 
         except groq.RateLimitError:
             if attempt == max_attempts:
@@ -118,29 +119,29 @@ def analyze_resume_text(resume_text: str, max_attempts: int = 5) -> ResumeAnalys
             backoff *= 2
 
         except Exception:
+            logger.error(f"Groq returned invalid JSON for analyze. Raw: {raw_content[:1000] if 'raw_content' in dir() else 'N/A'}")
             logger.exception(f"Groq call failed on attempt {attempt}")
             raise
 
 
 def evaluate_job_match(resume_text: str, job: Dict[str, Any], max_attempts: int = 5) -> JobMatchResult:
-    """
-    Evaluate a single job posting against a resume.
-    Raises on persistent failure.
-    """
     if not resume_text or not resume_text.strip():
         raise ValueError("Resume text is empty")
-
-    schema_json = json.dumps(JobMatchResult.model_json_schema(), indent=2)
 
     system_prompt = (
         "You are a smart technical recruiter and career advisor.\n"
         "Evaluate candidate fit using balanced, realistic criteria:\n"
-        "1. FLEXIBLE ON EQUIVALENTS: Do NOT heavily penalize adjacent. Grant fair credit for equivalent experience.\n"
+        "1. FLEXIBLE ON EQUIVALENTS: Do NOT heavily penalize adjacent skills. Grant fair credit for equivalent experience.\n"
         "2. STRICT ON UNMATCHED GAPS: Strictly deduct points if a core requirement has ZERO overlap or no transferable skill present in the resume.\n"
         "3. Keep ALL outputs extremely concise, brief, and direct. Avoid verbose explanations.\n"
-        "4. Address the user directly in the second person only ('you', 'your'). Never use third-person terms like 'the candidate ' and also DON'T specify the user's name .\n"
-        "Return ONLY a valid JSON object strictly matching this schema:\n"
-        f"{schema_json}"
+        "4. Address the user directly in the second person only ('you', 'your'). "
+        "Never use third-person terms like 'the candidate' and never specify the user's name.\n"
+        "5. Return ONLY a valid JSON object with exactly these fields:\n"
+        '   - "match_score": integer from 0 to 100\n'
+        '   - "summary": string, 1-2 sentences explaining the score\n'
+        '   - "key_requirements": array of strings (skills the candidate has, 1-3 words each)\n'
+        '   - "missing_skills": array of strings (skills the candidate lacks, 1-3 words each)\n'
+        "Do NOT return a JSON schema definition. Return actual evaluation data only."
     )
 
     user_prompt = f"""--- CANDIDATE RESUME ---
@@ -170,9 +171,9 @@ Description:
                 response_format={"type": "json_object"},
                 temperature=0.0,
             )
-            return JobMatchResult.model_validate_json(
-                response.choices[0].message.content
-            )
+            raw_content = response.choices[0].message.content
+            logger.debug(f"Groq raw response (match): {raw_content[:500]}")
+            return JobMatchResult.model_validate_json(raw_content)
 
         except groq.RateLimitError:
             if attempt == max_attempts:
@@ -182,5 +183,6 @@ Description:
             backoff *= 2
 
         except Exception:
+            logger.error(f"Groq returned invalid JSON for match. Raw: {raw_content[:1000] if 'raw_content' in dir() else 'N/A'}")
             logger.exception(f"Groq job match failed on attempt {attempt}")
             raise
