@@ -1,21 +1,27 @@
-import { ArrowLeft, FileText, Calendar } from "lucide-react";
-import { Link } from "react-router";
+import { useRef } from "react";
+import { FileText, Calendar, Upload } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface ReviewHeaderProps {
     reviewedAt: string;
+    onUploadNew: (file: File) => void;
+    isUploading?: boolean;
 }
 
-export function ReviewHeader({ reviewedAt }: ReviewHeaderProps) {
+export function ReviewHeader({ reviewedAt, onUploadNew, isUploading }: ReviewHeaderProps) {
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            onUploadNew(file);
+        }
+    };
+
     return (
-        <div className="flex items-center justify-between pb-6 border-b border-border/60">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border/60">
             <div className="flex items-center gap-4">
-                <Link
-                    to="../profile"
-                    className="w-10 h-10 rounded-xl border border-border bg-card flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-all shadow-xs"
-                    aria-label="Back to Profile"
-                >
-                    <ArrowLeft className="w-4 h-4" />
-                </Link>
+
                 <div>
                     <h1 className="text-2xl font-bold tracking-tight text-foreground">
                         Resume Audit
@@ -32,6 +38,26 @@ export function ReviewHeader({ reviewedAt }: ReviewHeaderProps) {
                     </div>
                 </div>
             </div>
+
+            {/* Hidden Input & Upload Button */}
+            <input
+                ref={fileInputRef}
+                type="file"
+                accept=".pdf,.doc,.docx"
+                className="hidden"
+                onChange={handleFileChange}
+            />
+
+            <Button
+                variant="outline"
+                size="sm"
+                disabled={isUploading}
+                onClick={() => fileInputRef.current?.click()}
+                className="gap-2 rounded-xl text-xs font-semibold shadow-xs hover:bg-muted self-start sm:self-auto cursor-pointer"
+            >
+                <Upload className="w-3.5 h-3.5 text-primary" />
+                <span>Replace Resume</span>
+            </Button>
         </div>
     );
 }

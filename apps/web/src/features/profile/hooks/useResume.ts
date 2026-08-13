@@ -43,7 +43,7 @@ export function useResume() {
         [setProfile]
     );
 
-    const  deleteOldReview = async() => {
+    const deleteOldReview = async () => {
         const { error } = await supabase
             .from("resume_reviews")
             .delete()
@@ -55,27 +55,37 @@ export function useResume() {
         }
     };
 
-    const uploadResume = async (file: File) => {
+    const uploadResume = async (file: File, parsed: boolean) => {
 
         setUploading(true);
         try {
             const resumeUrl = await resumeService.uploadResume(file);
 
-            await updateProfile({
-                resume_url: resumeUrl,
-                resume_parsed: false,
-            });
+            if (!parsed) {
+                await updateProfile({
+                    resume_url: resumeUrl,
+                    resume_parsed: false,
+                });
+                
+            } else {
+                await updateProfile({
+                    resume_url: resumeUrl,
+                });
+            }
 
             await deleteOldReview();
 
-            const metadata = await resumeService.getResumeMetadata();
+            
 
+            const metadata = await resumeService.getResumeMetadata();
             setResume(metadata);
+            
+            return resumeUrl;
         } finally {
             setUploading(false);
         }
     };
-    
+
 
     const fetchResumeInfo = async () => {
         setUploading(true);

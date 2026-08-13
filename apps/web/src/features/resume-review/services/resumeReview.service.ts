@@ -30,28 +30,29 @@ export const resumeReviewService = {
         }
     },
 
-    async getReview(): Promise<ResumeReviewData | null> {
+    async getReview(forceRefresh = false): Promise<ResumeReviewData | null> {
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) throw new Error("User not authenticated");
 
-        // 1. Check if review already exists in Supabase
-        const { data, error } = await supabase
-            .from("resume_reviews")
-            .select("*")
-            .eq("user_id", user.id)
-            .maybeSingle();
+        // 1. Check cached review if forceRefresh is false
+        if (!forceRefresh) {
+            const { data, error } = await supabase
+                .from("resume_reviews")
+                .select("*")
+                .eq("user_id", user.id)
+                .maybeSingle();
 
-        if (error) throw error;
+            if (error) throw error;
 
-        // 2. Return cached review if found
-        if (data && data.analysis && (Array.isArray(data.analysis) ? data.analysis.length > 0 : Boolean(data.analysis))) {
-            return this.mapFromDatabase(data);
+            if (data && data.analysis && (Array.isArray(data.analysis) ? data.analysis.length > 0 : Boolean(data.analysis))) {
+                return this.mapFromDatabase(data);
+            }
         }
 
-        // 3. Trigger backend analysis if no record exists
+        // 2. Trigger fresh backend analysis
         await this.triggerAnalysis(user.id);
 
-        // 4. Fetch newly saved record from Supabase
+        // 3. Fetch newly saved record
         const { data: newData, error: fetchError } = await supabase
             .from("resume_reviews")
             .select("*")

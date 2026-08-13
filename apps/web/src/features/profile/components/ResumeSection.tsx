@@ -56,10 +56,6 @@ export function ResumeSection({ fetchResumeInfo, onReplace }: ResumeSectionProps
                             <Sparkles className="mr-1.5 h-3 w-3" />
                             AI Review
                         </Button>
-                        <Button variant="outline" size="sm" onClick={onReplace}>
-                            <FileText className="mr-1.5 h-3 w-3" />
-                            Replace
-                        </Button>
                     </div>
                 </div>
 

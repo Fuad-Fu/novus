@@ -1,4 +1,6 @@
-import { CheckCircle2, AlertTriangle, PlusCircle, FileUp } from "lucide-react";
+import { useRef } from "react";
+import { CheckCircle2, AlertTriangle, PlusCircle, FileUp, Upload } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
     ReviewHeader,
     ReviewScore,
@@ -8,7 +10,8 @@ import {
 import { useResumeReview } from "../hooks/useResumeReview";
 
 export default function ResumeReviewPage() {
-    const { data, loading, error } = useResumeReview();
+    const { data, loading, error, uploadAndReanalyze } = useResumeReview();
+    const emptyFileInputRef = useRef<HTMLInputElement>(null);
 
     if (loading) {
         return (
@@ -21,16 +24,34 @@ export default function ResumeReviewPage() {
     if (error || !data) {
         return (
             <main className="max-w-3xl mx-auto px-4 sm:px-6 py-16 text-center">
+                <input
+                    ref={emptyFileInputRef}
+                    type="file"
+                    accept=".pdf,.doc,.docx"
+                    className="hidden"
+                    onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) uploadAndReanalyze(file);
+                    }}
+                />
                 <div className="p-8 rounded-2xl bg-card border border-border shadow-xs flex flex-col items-center justify-center space-y-4">
-                    <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
+                    <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
                         <FileUp className="w-6 h-6" />
                     </div>
                     <div className="space-y-1">
                         <h2 className="text-lg font-bold text-foreground">No Resume Review Found</h2>
                         <p className="text-sm text-muted-foreground max-w-md">
-                            Upload a resume in your profile settings to trigger an automated ATS audit.
+                            Upload a resume now to generate an instant, automated ATS audit.
                         </p>
                     </div>
+                    <Button
+                        size="sm"
+                        onClick={() => emptyFileInputRef.current?.click()}
+                        className="gap-2 rounded-xl cursor-pointer"
+                    >
+                        <Upload className="w-4 h-4" />
+                        Upload Resume
+                    </Button>
                 </div>
             </main>
         );
@@ -40,6 +61,8 @@ export default function ResumeReviewPage() {
         <main className="max-w-3xl mx-auto px-4 sm:px-6 py-4 space-y-8">
             <ReviewHeader
                 reviewedAt={data.reviewedAt}
+                onUploadNew={uploadAndReanalyze}
+                isUploading={loading}
             />
 
             <ReviewScore score={data.score} />
