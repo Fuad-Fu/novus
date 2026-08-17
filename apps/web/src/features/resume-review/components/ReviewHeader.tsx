@@ -1,5 +1,10 @@
 import { useRef } from "react";
-import { FileText, Calendar, Upload } from "lucide-react";
+import {
+    Calendar,
+    FileText,
+    Upload,
+} from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 
 interface ReviewHeaderProps {
@@ -8,38 +13,44 @@ interface ReviewHeaderProps {
     isUploading?: boolean;
 }
 
-export function ReviewHeader({ reviewedAt, onUploadNew, isUploading }: ReviewHeaderProps) {
+export function ReviewHeader({
+    reviewedAt,
+    onUploadNew,
+    isUploading,
+}: ReviewHeaderProps) {
     const fileInputRef = useRef<HTMLInputElement>(null);
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileChange = (
+        e: React.ChangeEvent<HTMLInputElement>,
+    ) => {
         const file = e.target.files?.[0];
+
         if (file) {
             onUploadNew(file);
         }
     };
 
     return (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border/60">
-            <div className="flex items-center gap-4">
+        <div className="flex flex-col gap-4 border-b border-border/60 pb-6 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h1 className="text-2xl font-bold tracking-tight text-foreground">
+                    Resume Audit
+                </h1>
 
-                <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-foreground">
-                        Resume Audit
-                    </h1>
-                    <div className="flex items-center gap-3 text-xs text-muted-foreground mt-1">
-                        <span className="flex items-center gap-1.5 font-medium text-foreground/80">
-                            <FileText className="w-3.5 h-3.5 text-primary" />
-                        </span>
-                        <span>•</span>
-                        <span className="flex items-center gap-1.5">
-                            <Calendar className="w-3.5 h-3.5" />
-                            {reviewedAt}
-                        </span>
-                    </div>
+                <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                    <span className="flex items-center gap-1.5 font-medium text-foreground/80">
+                        <FileText className="h-3.5 w-3.5 text-primary" />
+                    </span>
+
+                    <span>•</span>
+
+                    <span className="flex items-center gap-1.5">
+                        <Calendar className="h-3.5 w-3.5" />
+                        Uploaded at {reviewedAt}
+                    </span>
                 </div>
             </div>
 
-            {/* Hidden Input & Upload Button */}
             <input
                 ref={fileInputRef}
                 type="file"
@@ -53,10 +64,13 @@ export function ReviewHeader({ reviewedAt, onUploadNew, isUploading }: ReviewHea
                 size="sm"
                 disabled={isUploading}
                 onClick={() => fileInputRef.current?.click()}
-                className="gap-2 rounded-xl text-xs font-semibold shadow-xs hover:bg-muted self-start sm:self-auto cursor-pointer"
+                className="cursor-pointer gap-2 self-start rounded-xl text-xs font-semibold shadow-xs hover:bg-muted sm:self-auto"
             >
-                <Upload className="w-3.5 h-3.5 text-primary" />
-                <span>Replace Resume</span>
+                <Upload className="h-3.5 w-3.5 text-primary" />
+
+                <span>
+                    {isUploading ? "Uploading..." : "Replace Resume"}
+                </span>
             </Button>
         </div>
     );
